@@ -44,11 +44,15 @@ const BILD={
  7:p=>url('monsieur-cuisine.com')+form(p<.56?1:2,p>.36&&p<.56||p>.7)+bar(p>.36&&p<.56?'OK: Titel, Beschreibung, Portionen …':p>.7?'OK: Vorb. 10 Min., Gesamt 25 Min.':'')+tipp(p,.22,.36,100,734)+tipp(p,.44,.56,288,734)+tipp(p,.6,.7,100,734),
 }
 let S
+// ?social: kleiner und höher, weil Instagram und Facebook oben und unten eigene Knöpfe einblenden
+const B=document.createElement('div')
+B.style.cssText='position:absolute;width:1080px;height:1920px;transform-origin:540px 0'+(location.search==='?social'?';transform:translateY(130px) scale(.77)':'')
+document.body.append(B)
 window.init=(s)=>{S=s}
 window.zeichne=(t)=>{
  const s=S.find(x=>t<x.ende)||S.at(-1), p=Math.min(1,(t-s.start)/(s.ende-s.start-.35))
  const u=`<div class="unter">${s.untertitel}</div>`
- if(s.nr===1||s.nr===8) document.body.innerHTML=`<div class="schluss"><img src="bilder/roboter.png"><b>Coo${O}</b><p>${s.titel}</p></div>${u}`
- else document.body.innerHTML=`<div class="kopf"><span class="nr">${s.teil}</span><h1>${s.titel}</h1></div><div class="handy">${BILD[s.nr](p)}</div>`+u
+ if(s.nr===1||s.nr===8) B.innerHTML=`<div class="schluss"><img src="bilder/roboter.png"><b>Coo${O}</b><p>${s.titel}</p></div>${u}`
+ else B.innerHTML=`<div class="kopf"><span class="nr">${s.teil}</span><h1>${s.titel}</h1></div><div class="handy">${BILD[s.nr](p)}</div>`+u
 }
 </script></body></html>

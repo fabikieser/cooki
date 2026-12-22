@@ -1,5 +1,6 @@
 // Rendert das Lesezeichen-Video: Szenenlänge = Sprecher + Pause, jedes Bild aus szene.html, vier Seiten parallel.
 // Aufruf: PLAYWRIGHT=…/index.mjs TON=<Ordner mit cooki-lz-N.wav> node video/render.mjs <ausgabe.mp4> [--probe]
+// SOCIAL=1: Fassung für Reels und Stories mit Rand für die Knöpfe der Apps
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,7 +17,7 @@ const browser = await chromium.launch();
 const seite = async () => {
   const p = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on("pageerror", (e) => { throw e; });
-  await p.goto(new URL("szene.html", dir).href);
+  await p.goto(new URL(process.env.SOCIAL ? "szene.html?social" : "szene.html", dir).href);
   await p.evaluate((s) => window.init(s), szenen);
   return p;
 };
