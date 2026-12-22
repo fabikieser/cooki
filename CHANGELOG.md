@@ -2,6 +2,9 @@
 
 ## [Unveröffentlicht]
 
+### Geändert
+- CooKI bleibt im Browser statt als eigene App, weil das CooKI-Lesezeichen nur dort funktioniert. Das Symbol auf dem Startbildschirm geht weiterhin.
+
 ## [1.0.0] – 2026-12-22
 
 ### Hinzugefügt

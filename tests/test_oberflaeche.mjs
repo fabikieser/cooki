@@ -31,6 +31,9 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const ADRESSE = `http://127.0.0.1:${server.address().port}`;
 
+// Als installierte App ginge das Lesezeichen der Ausfüllhilfe nicht
+assert.equal(JSON.parse(readFileSync(join(wurzel, "dist/static/manifest.webmanifest"), "utf8")).display, "browser");
+
 const bilder = process.env.BILDER;
 if (bilder) mkdirSync(bilder, { recursive: true });
 const fehler = [];

@@ -11,6 +11,7 @@ Kostenlose, quelloffene Rezept-App unter https://cooki.kieserit.io. Die eigene K
 
 ## Ausfüllhilfe (`extension/content.js`)
 - Läuft als Erweiterung und als Lesezeichen (`/ausfuellen.js`), weil Chrome am Handy keine Erweiterungen kann. Beide nutzen dieselbe Datei.
+- `display: "browser"` im Manifest ist Absicht: In einer installierten App öffnen sich fremde Seiten ohne Adresszeile und Lesezeichen, die Ausfüllhilfe ginge dort nicht (22.12.2026).
 - Die Zielseite nutzt Vuetify 2. Einheiten sind Auswahllisten (`waehleAusListe`), keine Textfelder; ohne „Portionen“ bleibt das Rezept unvollständig.
 - „Manuelles Kochen“ hat kein Anweisungsfeld: `mitAnweisung` rettet den Text in den Titel oder einen Schritt davor.
 - Nach Änderungen auf der echten Seite in Handy- und Computerbreite prüfen, dabei nichts speichern oder veröffentlichen.
