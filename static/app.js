@@ -261,24 +261,8 @@ function uebernimmAntwort() {
   }
 }
 $("btn-uebernehmen").onclick = uebernimmAntwort;
-$("btn-einfuegen").onclick = async () => {
-  try {
-    $("antwort").value = await navigator.clipboard.readText();
-  } catch {
-    // Kennt ein Browser diese Abfrage nicht, gilt der allgemeine Hinweis
-    const recht = await navigator.permissions?.query({ name: "clipboard-read" }).catch(() => null);
-    $("antwort").focus();
-    const tipp = "Halte den Finger auf das Feld und wähle „Einfügen“, das Rezept erscheint dann von selbst.";
-    return melde(
-      recht?.state === "denied"
-        ? `Dein Browser sperrt den Knopf. ${tipp} Freigeben kannst du ihn über das Symbol links neben der Adresse, unter „Berechtigungen“ bei „Zwischenablage“.`
-        : `Dein Browser hat das Einfügen nicht erlaubt. ${tipp}`,
-      { fehler: true },
-    );
-  }
-  uebernimmAntwort();
-};
-// Von Hand eingefügt: ein vollständiges Rezept gleich übernehmen. „input“ statt „paste“, weil Handy-Tastaturen
+// Bewusst ohne Einfügen-Knopf: Browser sperren das Lesen der Zwischenablage zu oft (23.12.2026).
+// Ein vollständig eingefügtes Rezept gleich übernehmen. „input“ statt „paste“, weil Handy-Tastaturen
 // ihren Einfügen-Vorschlag ohne „paste“ senden. Unvollständiges bleibt stehen, den Fehler zeigt „Rezept übernehmen“.
 $("antwort").oninput = () => {
   try {

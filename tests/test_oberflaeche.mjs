@@ -138,10 +138,23 @@ try {
   await page.waitForFunction(() => document.getElementById("status").textContent.includes("kopiert"));
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Nüsse/);
 
-  // Antwort über die Zwischenablage, bösartiger Titel bleibt Text
+  // Unvollständig Eingefügtes bleibt stehen, erst „Rezept übernehmen“ meldet den Fehler
+  await page.fill("#antwort", antwort("Suppe").slice(0, 80));
+  assert.equal(await page.isVisible("#rezept"), false);
+  await page.click("#btn-uebernehmen");
+  assert.match(await page.textContent("#status"), /kein vollständiges Rezept/);
+  if (process.env.BILDER) {
+    await page.click("#status-zu");
+    await page.locator("#s2").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${process.env.BILDER}/einfuegen.png` });
+  }
+  await page.fill("#antwort", "");
+
+  // Antwort von Hand eingefügt: Rezept erscheint sofort, bösartiger Titel bleibt Text
   const boese = "<img src=x onerror=alert(1)>";
   await page.evaluate((t) => navigator.clipboard.writeText(t), antwort(boese));
-  await page.click("#btn-einfuegen");
+  await page.focus("#antwort");
+  await page.keyboard.press("ControlOrMeta+v");
   await page.waitForSelector("#rezept:not([hidden])");
   assert.equal(await page.textContent("#r-titel"), boese);
   assert.equal(await page.locator("main img").count(), 0);
@@ -149,27 +162,6 @@ try {
   assert.equal(await page.textContent("#anzahl"), "2");
   assert.equal(await page.inputValue("#ohne"), "Nüsse");
   assert.equal(await page.textContent("#geraet-name"), "Monsieur Cuisine Smart");
-
-  // Browser sperrt die Zwischenablage: Hinweis zeigen, von Hand Eingefügtes sofort übernehmen, Halbes stehen lassen
-  {
-    const gesperrt = await browser.newContext({ viewport: { width: 390, height: 740 } });
-    const p = await gesperrt.newPage();
-    await p.addInitScript(() => {
-      navigator.permissions.query = async () => ({ state: "denied" });
-    });
-    await p.goto(ADRESSE);
-    await p.click('[data-geraet="mcsmart"]');
-    await p.click("#btn-einfuegen");
-    await p.waitForFunction(() => document.getElementById("status").textContent.includes("Zwischenablage"));
-    if (process.env.BILDER) await p.screenshot({ path: `${process.env.BILDER}/gesperrt.png` });
-    await p.fill("#antwort", antwort("Suppe").slice(0, 80));
-    assert.equal(await p.isVisible("#rezept"), false);
-    await p.fill("#antwort", antwort("Suppe"));
-    await p.waitForSelector("#rezept:not([hidden])");
-    assert.equal(await p.textContent("#r-titel"), "Suppe");
-    assert.equal(await p.textContent("#anzahl"), "1");
-    await gesperrt.close();
-  }
 
   // Teilen-Link in frischem Kontext
   await page.click("#btn-meine");

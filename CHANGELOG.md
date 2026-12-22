@@ -2,8 +2,8 @@
 
 ## [Unveröffentlicht]
 
-### Behoben
-- Antwort der KI von Hand eingefügt: Das Rezept erscheint sofort, ohne weiteren Knopf. Sperrt der Browser „Antwort einfügen“, erklärt CooKI, wie man es freigibt.
+### Geändert
+- Die Antwort der KI fügst du jetzt immer selbst ins Feld ein, das Rezept erscheint dann sofort. Der Knopf „Antwort einfügen“ ist weg, weil viele Browser ihn sperren.
 
 ## [1.4.0] – 2026-12-22
 
