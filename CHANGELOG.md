@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.0.0] – 2026-12-22
+
 ### Hinzugefügt
 - CooKI ist für alle da: Monsieur Cuisine Smart, andere Küchenmaschinen oder Herd und Backofen.
 - Rezepte aus Resten, aus vorhandenen Rezepten oder vom Foto, mit Feld für Allergien und Abneigungen.
