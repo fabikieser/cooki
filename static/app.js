@@ -261,7 +261,19 @@ function uebernimmAntwort() {
   }
 }
 $("btn-uebernehmen").onclick = uebernimmAntwort;
-// Bewusst ohne Einfügen-Knopf: Browser sperren das Lesen der Zwischenablage zu oft (23.12.2026).
+// Nur ein Zusatz: Viele Browser sperren das Lesen der Zwischenablage, der Hauptweg ist das Einfügen von Hand.
+$("btn-einfuegen").onclick = async () => {
+  try {
+    $("antwort").value = await navigator.clipboard.readText();
+  } catch {
+    $("antwort").focus();
+    return melde(
+      "Dein Browser sperrt diesen Knopf. Halte den Finger auf das Feld und wähle „Einfügen“. Freigeben kannst du ihn über das Symbol links neben der Adresse, unter „Berechtigungen“ bei „Zwischenablage“.",
+      { fehler: true },
+    );
+  }
+  uebernimmAntwort();
+};
 // Ein vollständig eingefügtes Rezept gleich übernehmen. „input“ statt „paste“, weil Handy-Tastaturen
 // ihren Einfügen-Vorschlag ohne „paste“ senden. Unvollständiges bleibt stehen, den Fehler zeigt „Rezept übernehmen“.
 $("antwort").oninput = () => {

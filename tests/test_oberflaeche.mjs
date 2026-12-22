@@ -163,6 +163,24 @@ try {
   assert.equal(await page.inputValue("#ohne"), "Nüsse");
   assert.equal(await page.textContent("#geraet-name"), "Monsieur Cuisine Smart");
 
+  // Zusatzknopf: mit Erlaubnis übernimmt er die Antwort, ohne zeigt er den Hinweis
+  for (const permissions of [["clipboard-read", "clipboard-write"], []]) {
+    const kontext = await browser.newContext({ viewport: { width: 390, height: 740 }, permissions });
+    const p = await kontext.newPage();
+    await p.goto(ADRESSE);
+    await p.click('[data-geraet="mcsmart"]');
+    if (permissions.length) await p.evaluate((t) => navigator.clipboard.writeText(t), antwort("Suppe"));
+    await p.click("#btn-einfuegen");
+    if (permissions.length) {
+      await p.waitForSelector("#rezept:not([hidden])");
+      assert.equal(await p.textContent("#r-titel"), "Suppe");
+    } else {
+      await p.waitForFunction(() => document.getElementById("status").textContent.includes("sperrt diesen Knopf"));
+      assert.equal(await p.isVisible("#rezept"), false);
+    }
+    await kontext.close();
+  }
+
   // Teilen-Link in frischem Kontext
   await page.click("#btn-meine");
   await page.click("#meine-liste li >> nth=0 >> text=Öffnen");

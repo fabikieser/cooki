@@ -2,6 +2,9 @@
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- Knopf „Automatisch einfügen“ als Zusatz zum Einfügen von Hand, mit Hinweis, falls der Browser ihn sperrt.
+
 ## [1.4.1] – 2026-12-23
 
 ### Geändert
