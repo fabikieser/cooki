@@ -1,6 +1,6 @@
 {
   "name": "cooki",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Kostenlose Rezept-App: Die eigene KI schreibt das Rezept, CooKI prüft es und kocht mit.",
   "license": "MIT",
   "private": true,
