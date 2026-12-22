@@ -14,6 +14,7 @@ Kostenlose, quelloffene Rezept-App unter https://cooki.kieserit.io. Die eigene K
 - `display: "browser"` im Manifest ist Absicht: In einer installierten App öffnen sich fremde Seiten ohne Adresszeile und Lesezeichen, die Ausfüllhilfe ginge dort nicht (22.12.2026).
 - Die Zielseite nutzt Vuetify 2. Einheiten sind Auswahllisten (`waehleAusListe`), keine Textfelder; ohne „Portionen“ bleibt das Rezept unvollständig.
 - „Manuelles Kochen“ hat kein Anweisungsfeld: `mitAnweisung` rettet den Text in den Titel oder einen Schritt davor.
+- Connect (`mcconnect`): Schritte haben dort keinen Titel, Kneten heißt „Einfaches Kneten“ (45–120 s speicherbar), bei Hitze oder Linkslauf höchstens Stufe 3.
 - Nach Änderungen auf der echten Seite in Handy- und Computerbreite prüfen, dabei nichts speichern oder veröffentlichen.
 
 ## Befehle

@@ -42,6 +42,29 @@ assert.deepEqual(mitAnweisung([{ ...koch, anweisung: "Wasser zugeben." }]).map((
 assert.deepEqual(mitAnweisung([{ ...koch, anweisung: lang }]), [{ titel: "Kochen", anweisung: `${lang} Ohne Messbecher.` }, { ...koch, anweisung: lang }]);
 for (const s of [{ titel: "Ruhen", modus: "manuell", anweisung: lang }, { titel: "Wiegen", modus: "wiegen", anweisung: lang }]) assert.deepEqual(mitAnweisung([s]), [s]);
 
+// Connect ohne Schritt-Titel: Anweisung immer als eigener Schritt davor, auch wenn sie kurz ist
+assert.deepEqual(mitAnweisung([{ ...koch, anweisung: "Wasser zugeben." }], true).map((s) => s.anweisung), ["Wasser zugeben. Ohne Messbecher.", "Wasser zugeben."]);
+
+// Nachbau der Connect-Schritte: kein Titelfeld, das Anweisungsfeld verschwindet bei Programmen (außer Waage und Turbo)
+const CONNECT_SEITE = `<!doctype html><meta charset="utf-8"><button>MC connect</button><button id="neu">Schritt hinzufügen</button>
+<div class="v-dialog" hidden><p>Automatikprogramm hinzufügen / Waage / Turbo</p><input type="checkbox" id="an">
+<div id="wahl" hidden><label for="prog">Automatikprogramm auswählen</label><div class="v-input__slot"><input type="text" id="prog" readonly></div></div>
+<div id="zeit" hidden><input type="number" placeholder="0" id="min"><input type="number" placeholder="0" id="sek"></div>
+<div id="gewicht" class="parameter-weight-field" hidden><input type="number" id="g"></div>
+<textarea placeholder="z. B. Zwiebeln schälen und in feine Ringe schneiden."></textarea><button id="ok">Hinzufügen</button></div>
+<div class="v-menu__content menuable__content__active" hidden></div>
+<script>
+  const $ = (s) => document.querySelector(s); const text = $("textarea"); const menue = $(".v-menu__content"); window.__schritte = [];
+  for (const n of ["Einfaches Kneten", "Dampfgaren", "Anbraten", "Waage", "Manuelles Kochen", "Turbo"]) {
+    const e = document.createElement("div"); e.className = "v-list-item"; e.textContent = n; menue.append(e);
+    e.onclick = () => { $("#prog").value = n; menue.hidden = true; text.hidden = !["Waage", "Turbo"].includes(n); $("#gewicht").hidden = n !== "Waage"; $("#zeit").hidden = ["Waage", "Turbo"].includes(n); };
+  }
+  $("#prog").onclick = () => (menue.hidden = false);
+  $("#an").onchange = () => { $("#wahl").hidden = !$("#an").checked; text.hidden = $("#an").checked; };
+  $("#neu").onclick = () => { for (const e of document.querySelectorAll(".v-dialog input, textarea")) { e.value = ""; e.checked = false; } $("#wahl").hidden = $("#zeit").hidden = $("#gewicht").hidden = true; text.hidden = false; $(".v-dialog").hidden = false; };
+  $("#ok").onclick = () => { __schritte.push([$("#prog").value, text.value, $("#min").value, $("#sek").value, $("#g").value].join("|")); $(".v-dialog").hidden = true; };
+</script>`;
+
 const browser = await chromium.launch();
 try {
   const context = await browser.newContext({ viewport: { width: 320, height: 640 } });
@@ -96,7 +119,7 @@ try {
 
   // Falsches Gerät und falscher Inhalt werden abgelehnt
   await feld.fill(rezept({ schema: "cooki/v1" }));
-  assert.match(await status.innerText(), /nicht für den Monsieur Cuisine Smart/);
+  assert.match(await status.innerText(), /nicht für den Monsieur Cuisine Smart oder Connect/);
   for (const falsch of ["Hallo", rezept({ titel: 5 }), rezept({ zutaten: Array(101).fill({}) }), rezept({ schritte: [null] }), rezept({ x: "a".repeat(310_000) })]) {
     await feld.fill("");
     await clip(falsch);
@@ -153,6 +176,25 @@ try {
   await knopf("Ausfüllen").click();
   await status.getByText("OK: Vorb. 5 Min., Gesamt 75 Min.").waitFor();
   assert.ok((await leiste.innerText()).includes("Anderes"));
+
+  // Connect: Schritte füllen; ein Smart-Rezept wird dort abgelehnt
+  await context.route(`${MC}?connect`, (r) => r.fulfill({ contentType: "text/html", body: CONNECT_SEITE }));
+  await lade(`${MC}?connect`);
+  await clip(rezept());
+  await knopf("Ausfüllen").click();
+  await status.getByText("Dein Rezept ist für den Smart, diese Seite für den Connect.").waitFor();
+  await knopf("Anderes Rezept").click();
+  await clip(rezept({ schema: "cooki-mc-connect/v1", schritte: [
+    { titel: "Mehl", anweisung: "Mehl einwiegen.", modus: "wiegen", gewicht_g: 250 },
+    { titel: "Teig", anweisung: "Glatt kneten.", modus: "kneten", dauer_sekunden: 90 },
+    { titel: "Garen", anweisung: "", modus: "dampfgaren", dauer_sekunden: 1200, temperatur_c: 120 },
+    { titel: "Ruhen", anweisung: "Abdecken.", modus: "manuell" },
+  ] }));
+  await knopf("Ausfüllen").click();
+  await status.getByText("6/6 Schritte").waitFor({ timeout: 25000 });
+  assert.deepEqual(await page.evaluate(() => window.__schritte), [
+    "Waage|Mehl: Mehl einwiegen.|||250", "|Teig: Glatt kneten.|||", "Einfaches Kneten||1|30|", "|Garen|||", "Dampfgaren||20|0|", "|Ruhen: Abdecken.|||",
+  ]);
 
   // Fremde Domain (auch eine ähnlich klingende) bricht ab
   for (const url of ["https://example.com/", "https://boese-monsieur-cuisine.com/"]) {

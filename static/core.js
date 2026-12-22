@@ -18,10 +18,12 @@ export const ERLAUBTE_MODI = new Set([
 
 /**
  * Geräteprofile. `maschine: false` heißt: keine Temperatur/Stufe je Schritt, stattdessen Freitext `einstellung`.
+ * `mc` ist das Gerätekürzel auf monsieur-cuisine.com; nur damit lässt sich ein Rezept dorthin übertragen.
  * `tempMax`/`liter` sind bei „andere Küchenmaschine“ nur Vorgaben, die der Nutzer anpassen kann.
  */
 export const GERAETE = {
-  mcsmart: { name: "Monsieur Cuisine Smart", maschine: true, tempMax: 130, liter: 3, schema: "cooki-mc-smart/v1" },
+  mcsmart: { name: "Monsieur Cuisine Smart", maschine: true, tempMax: 130, liter: 3, schema: "cooki-mc-smart/v1", mc: "mc-smart" },
+  mcconnect: { name: "Monsieur Cuisine Connect", maschine: true, tempMax: 130, liter: 3, schema: "cooki-mc-connect/v1", mc: "mc-connect" },
   maschine: { name: "Andere Küchenmaschine", maschine: true, tempMax: 120, liter: 2, schema: "cooki/v1" },
   herd: { name: "Herd & Backofen", maschine: false, tempMax: 0, liter: 0, schema: "cooki/v1" },
 };
@@ -67,6 +69,11 @@ const REGELN_MASCHINE = (tempMax) => `- temperatur_c: 0 (aus) oder 37 bis ${temp
 - messbecher_eingesetzt: false beim Anbraten oder Reduzieren, sonst meist true
 - einstellung: nur für Schritte außerhalb der Maschine (z. B. "Backofen 180 °C Umluft"), sonst ""`;
 
+const REGELN_CONNECT = `- Sobald temperatur_c über 0 liegt oder linkslauf true ist: stufe höchstens 3
+- Teig: höchstens 500 g Mehl
+- dampfgaren: temperatur_c 120, stufe 0, vorher mindestens 500 ml Wasser in den Mixbehälter
+`;
+
 const REGELN_HERD = `- Es gibt KEINE Küchenmaschine: nur Herd, Backofen und übliche Küchengeräte (Topf, Pfanne, Messer, Handrührgerät).
 - einstellung: Hitze oder Ofen kurz und konkret, z. B. "mittlere Hitze" oder "Backofen 180 °C Umluft", sonst ""`;
 
@@ -83,12 +90,13 @@ export function buildPrompt({ art = "wunsch", eingabe = "", portionen = 4, tags 
   const a = ARTEN[art] ?? ARTEN.wunsch;
   const fuer = !g.maschine
     ? "Herd und Backofen (ohne Küchenmaschine)"
-    : geraet === "mcsmart"
-      ? "den Monsieur Cuisine Smart (MC Smart, 3-Liter-Mixbehälter)"
+    : g.mc
+      ? `den ${g.name} (3-Liter-Mixbehälter)`
       : `eine Küchenmaschine mit Kochfunktion und Waage (${liter || g.liter}-Liter-Mixbehälter)`;
-  const knetregel = geraet === "mcsmart" ? "; kneten mindestens 60 (Programm „Fester Teig“, empfohlen 120)" : "";
+  const knetregel =
+    { mcsmart: "; kneten mindestens 60 (Programm „Fester Teig“, empfohlen 120)", mcconnect: "; kneten 45 bis 120, nie länger; dampfgaren höchstens 3600" }[geraet] ?? "";
   const laengen =
-    geraet === "mcsmart"
+    g.mc
       ? "titel: höchstens 80 Zeichen, anweisung: höchstens 220 Zeichen (harte Grenze bei monsieur-cuisine.com!)"
       : "titel: höchstens 80 Zeichen, anweisung: höchstens 400 Zeichen";
   return `Du bist ein erfahrener Kochbuch-Autor und schreibst Rezepte für ${fuer}.
@@ -101,8 +109,8 @@ Vorgaben: ${tags.length ? tags.join(", ") : "keine besonderen Vorgaben"}${
   }
 
 Technische Regeln:
-${g.maschine ? REGELN_MASCHINE(geraet === "mcsmart" ? g.tempMax : tempMax || g.tempMax) : REGELN_HERD}
-- dauer_sekunden: immer ganze Sekunden (z. B. 5 Minuten = 300), 0 wenn der Schritt keine feste Zeit hat${knetregel}
+${g.maschine ? REGELN_MASCHINE(g.mc ? g.tempMax : tempMax || g.tempMax) : REGELN_HERD}
+${geraet === "mcconnect" ? REGELN_CONNECT : ""}- dauer_sekunden: immer ganze Sekunden (z. B. 5 Minuten = 300), 0 wenn der Schritt keine feste Zeit hat${knetregel}
 - ${laengen}
 - Sicherheit: Geflügel und Hackfleisch vollständig durchgaren (Kerntemperatur mindestens 75 °C) und das im Schritt erwähnen${
     g.maschine ? "; Mixbehälter nie über die maximale Füllmenge füllen" : ""
@@ -143,8 +151,8 @@ export function extractJson(raw) {
   }
 }
 
-/** Kürzer lässt sich „Fester Teig“ auf monsieur-cuisine.com nicht speichern. */
-export const MIN_KNETEN_SEKUNDEN = 60;
+/** Knetzeit in Sekunden, die sich auf monsieur-cuisine.com speichern lässt. */
+const KNETEN = { mcsmart: [60, Infinity], mcconnect: [45, 120] };
 
 // Obergrenzen für Rezepte aus fremder Hand (geteilte Links, Sicherungsdateien)
 const MAX_EINTRAEGE = 100;
@@ -173,7 +181,7 @@ export function validateRecipe(input) {
   }
   const geraet = geraetVon(input);
   const g = GERAETE[geraet];
-  const tempMax = geraet === "mcsmart" ? g.tempMax : TEMP_MAX_MASCHINE;
+  const tempMax = g.mc ? g.tempMax : TEMP_MAX_MASCHINE;
 
   const titel = text(input.titel, 200);
   if (titel.length < 2) throw new Error("Rezept-Titel fehlt.");
@@ -211,7 +219,7 @@ export function validateRecipe(input) {
       throw new Error(`Schritt ${idx + 1}: Temperatur ${temp} °C ist nicht zulässig (${g.name}: 0 oder 37–${tempMax} °C).`);
     }
 
-    const stufe = Math.round(zahl(s?.stufe));
+    let stufe = Math.round(zahl(s?.stufe));
     if (stufe < 0 || stufe > 10) {
       throw new Error(`Schritt ${idx + 1}: Stufe ${stufe} muss zwischen 0 und 10 liegen.`);
     }
@@ -222,8 +230,14 @@ export function validateRecipe(input) {
     }
 
     const modus = ERLAUBTE_MODI.has(s?.modus) ? s.modus : "manuell";
-    // Zu kurzes Kneten anheben, sonst sperrt monsieur-cuisine.com das Speichern
-    if (geraet === "mcsmart" && modus === "kneten" && dauer > 0 && dauer < MIN_KNETEN_SEKUNDEN) dauer = MIN_KNETEN_SEKUNDEN;
+    if (modus === "kneten" && dauer > 0 && KNETEN[geraet]) {
+      const [min, max] = KNETEN[geraet];
+      // Zu kurzes Kneten anheben, sonst sperrt monsieur-cuisine.com das Speichern. Zu langes nicht still kürzen: Der Teig würde nichts.
+      dauer = Math.max(min, dauer);
+      if (dauer > max) throw new Error(`Schritt ${idx + 1}: Der ${g.name} knetet höchstens ${formatDauer(max)} am Stück. Bitte deine KI, das Kneten auf mehrere Schritte zu verteilen.`);
+    }
+    // Der Connect rührt bei Hitze und im Linkslauf höchstens auf Stufe 3 (Bedienungsanleitung, Kapitel 10.7 und 10.8)
+    if (geraet === "mcconnect" && (temp > 0 || s?.linkslauf)) stufe = Math.min(stufe, 3);
 
     // Waage braucht ein Zielgewicht; fehlt es, aus der genannten Zutat (g/ml) ableiten, sonst Textschritt
     let gewicht = begrenzt(s?.gewicht_g, 0, 10000, 0);

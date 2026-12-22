@@ -144,7 +144,7 @@ function zeigeGeraet() {
   $("geraet-wahl").hidden = Boolean(g);
   $("geraet-zeile").hidden = !g;
   $("start").hidden = !g;
-  if (g) $("geraet-name").textContent = GERAETE[g.geraet].name;
+  if (g) $("geraet-name").textContent = GERAETE[g.geraet].name + (g.geraet === "mcconnect" ? " (Beta)" : "");
 }
 
 document.querySelectorAll(".geraet").forEach((knopf) => {
@@ -323,8 +323,10 @@ function zeigeRezept(eintrag) {
   $("r-desc").textContent = r.kurzbeschreibung;
   $("r-meta").textContent = `${r.portionen} Portionen · ${r.gesamtzeit_min} Min. · ${r.schwierigkeit} · ${GERAETE[r.geraet].name}`;
   $("btn-speichern").hidden = eintrag.gespeichert;
-  $("btn-uebertragen").hidden = r.geraet !== "mcsmart";
-  $("bild-box").hidden = r.geraet !== "mcsmart";
+  const { mc } = GERAETE[r.geraet];
+  $("btn-uebertragen").hidden = !mc;
+  $("mc-link").href = `https://www.monsieur-cuisine.com/de/create-recipe?devices=${mc}`;
+  $("bild-box").hidden = !mc;
   $("uebertragen-box").hidden = true;
 
   $("r-zutaten").replaceChildren(...r.zutaten.map((z) => {
@@ -351,7 +353,7 @@ function zeigeRezept(eintrag) {
 
   setzeUmPortionen(r.portionen);
   aktuellesFotoImg = null;
-  if (r.geraet === "mcsmart") drawRezeptBild(r);
+  if (mc) drawRezeptBild(r);
 
   zeigeMeine(false);
   $("rezept").hidden = false;
@@ -399,13 +401,13 @@ $("btn-uebertragen").onclick = () => {
   kopiere(JSON.stringify(aktuell.rezept, null, 2), () => melde("Rezept ist kopiert."));
 };
 
-// --- Rezeptbild (nur MC Smart) -----------------------------------------------------------------------------------
+// --- Rezeptbild (nur Monsieur Cuisine) -------------------------------------------------------------------------------
 
 // Titelbild fürs Gerät: eigenes Foto oder ruhige Farbfläche. Entsteht im Browser, nichts wird hochgeladen.
 let aktuellesFotoImg = null;
 const cookiLogoImg = new Image();
 cookiLogoImg.onload = () => {
-  if (aktuell?.rezept.geraet === "mcsmart") drawRezeptBild(aktuell.rezept);
+  if (aktuell && GERAETE[aktuell.rezept.geraet].mc) drawRezeptBild(aktuell.rezept);
 };
 cookiLogoImg.src = "/static/cooki-logo-512.jpg";
 

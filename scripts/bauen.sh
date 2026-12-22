@@ -24,7 +24,7 @@ cat > dist/llms.txt <<'TXT'
 
 > Kostenlose, werbefreie Rezept-App von KIeserIT: Die eigene KI (Gemini, ChatGPT oder Claude) schreibt das Rezept, CooKI prüft es, speichert es im Browser und führt beim Kochen.
 
-- Für Monsieur Cuisine Smart, andere Küchenmaschinen oder Herd und Backofen.
+- Für Monsieur Cuisine Smart und Connect, andere Küchenmaschinen oder Herd und Backofen.
 - Kein Konto, keine Cookies, kein Tracking. Rezepte bleiben im Browser des Nutzers.
 - Rezepte lassen sich per Link oder QR-Code teilen, sichern, drucken und auf andere Portionen umrechnen.
 - Unabhängiges Projekt, keine App von Lidl oder SilverCrest.

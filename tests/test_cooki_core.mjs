@@ -120,3 +120,17 @@ console.log("Geräte-Tests grün");
   assert.throws(() => e("{ kaputt }"), /kein vollständiges Rezept/);
 }
 console.log("Teilen- und Sicherungs-Tests grün");
+
+// Monsieur Cuisine Connect: eigenes Format, Stufe bei Hitze und Linkslauf begrenzt, Knetzeit nur 45 bis 120 Sekunden
+{
+  const connect = (schritt) => validateRecipe({ geraet: "mcconnect", titel: "Test", zutaten: [{ name: "Mehl" }], schritte: [{ anweisung: "Los.", ...schritt }] });
+  assert.equal(connect({}).schema, "cooki-mc-connect/v1");
+  assert.match(buildPrompt({ geraet: "mcconnect" }), /Monsieur Cuisine Connect[\s\S]*stufe höchstens 3[\s\S]*"geraet": "mcconnect"/);
+  assert.equal(connect({ temperatur_c: 100, stufe: 6 }).schritte[0].stufe, 3);
+  assert.equal(connect({ linkslauf: true, stufe: 5 }).schritte[0].stufe, 3);
+  assert.equal(connect({ stufe: 8 }).schritte[0].stufe, 8);
+  assert.equal(connect({ modus: "kneten", dauer_sekunden: 30 }).schritte[0].dauer_sekunden, 45);
+  assert.throws(() => connect({ modus: "kneten", dauer_sekunden: 300 }), /höchstens 2 Min/);
+  assert.throws(() => connect({ temperatur_c: 140 }));
+  console.log("Connect-Tests grün");
+}

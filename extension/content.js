@@ -82,7 +82,7 @@
     const rueckfrage = await warteAuf(
       () =>
         [...document.querySelectorAll(".v-dialog")].find(
-          (d) => istSichtbar(d) && /verloren/i.test(d.innerText) && !d.querySelector('input[placeholder="z. B. Zwiebeln vorbereiten"]')
+          (d) => istSichtbar(d) && /verloren/i.test(d.innerText) && !/Automatikprogramm hinzufügen/i.test(d.innerText) && !d.querySelector('input[placeholder="z. B. Zwiebeln vorbereiten"]')
         ),
       800
     );
@@ -327,13 +327,15 @@
   }
 
   // Modus aus dem Rezept → Name des Automatikprogramms in der Auswahlliste der Seite
-  function mappeAutomatikprogramm(s) {
+  function mappeAutomatikprogramm(s, connect = false) {
     // Explizit gesetztes Programm im JSON hat immer Vorrang.
     if (s.programm) return s.programm;
     if (s.turbo) return "Turbo";
     switch (String(s.modus || "").toLowerCase()) {
       case "wiegen": return "Waage";
-      case "kneten": return "Fester Teig";
+      case "kneten": return connect ? "Einfaches Kneten" : "Fester Teig";
+      // Nur der Connect hat ein eigenes Programm dafür; ohne Zeit lässt es sich nicht speichern
+      case "dampfgaren": return connect && s.dauer_sekunden ? "Dampfgaren" : "Manuelles Kochen";
       case "puerieren": return "Pürieren";
       case "smoothie": return "Smoothie";
       case "sous_vide": return "Sous-vide";
@@ -421,10 +423,13 @@
 
   // „Manuelles Kochen“ hat kein Feld für die Anweisung, sie ginge still verloren („Wasser zugeben“, „ohne Messbecher“).
   // Deshalb kurz in den Titel (höchstens 80 Zeichen), sonst als eigener Textschritt davor. Nur die Waage behält das Feld.
-  function mitAnweisung(schritte) {
+  // Der Connect kennt keine Schritt-Titel, dort immer als Textschritt; dafür behält auch Turbo das Feld.
+  function mitAnweisung(schritte, connect = false) {
     return schritte.flatMap((s) => {
-      if (!istGeraeteschritt(s) || mappeAutomatikprogramm(s) === "Waage") return [s];
+      const programm = mappeAutomatikprogramm(s, connect);
+      if (!istGeraeteschritt(s) || programm === "Waage" || (connect && programm === "Turbo")) return [s];
       const anweisung = [String(s.anweisung || "").trim(), s.messbecher_eingesetzt === false ? "Ohne Messbecher." : ""].filter(Boolean).join(" ");
+      if (connect) return [{ titel: s.titel, anweisung }, s];
       if (!anweisung) return [s];
       const kurz = `${s.titel}: ${anweisung}`;
       return kurz.length <= 80 ? [{ ...s, titel: kurz }] : [{ titel: s.titel, anweisung }, s];
@@ -434,7 +439,8 @@
   // Legt je Schritt einen Dialog an, füllt ihn und bestätigt ihn. Bricht mit einer Meldung ab, sobald etwas nicht passt,
   // damit nie unbemerkt ein halber Schritt im Rezept landet.
   async function fuelleSchritte(rezept, zeige) {
-    const schritte = mitAnweisung(rezept.schritte || []);
+    const connect = rezept.schema === CONNECT;
+    const schritte = mitAnweisung(rezept.schritte || [], connect);
     if (!schritte.length) return "Keine Schritte im JSON";
 
     let angelegt = 0;
@@ -445,20 +451,24 @@
       if (!addBtn) break;
       addBtn.click();
 
-      const titelEl = await warteAuf(
-        () => document.querySelector('input[placeholder="z. B. Zwiebeln vorbereiten"]'),
-        3000
-      );
-      if (!titelEl) break;
+      const programm = mappeAutomatikprogramm(s, connect);
+      // Smart: Dialog am Titelfeld erkennen. Connect: hat keins, also an der Überschrift des Programmschalters.
+      const titelEl = connect ? null : await warteAuf(() => document.querySelector('input[placeholder="z. B. Zwiebeln vorbereiten"]'), 3000);
+      const connectDialog = connect
+        ? await warteAuf(() => [...document.querySelectorAll(".v-dialog")].find((d) => istSichtbar(d) && /Automatikprogramm hinzufügen/i.test(d.innerText)), 3000)
+        : null;
+      if (!titelEl && !connectDialog) break;
       await sleep(100);
 
-      setzeWert(titelEl, (s.titel || `Schritt ${i + 1}`).slice(0, 80));
+      if (titelEl) setzeWert(titelEl, (s.titel || `Schritt ${i + 1}`).slice(0, 80));
       // Alle späteren Suchen nur im Schritt-Dialog: Die Seite hat einen zweiten (Rückfrage-)Dialog mit eigenem
       // „Hinzufügen“, den die globale Suche sonst trifft
-      const schrittDialog = titelEl.closest(".v-dialog") || document;
+      const schrittDialog = connectDialog || titelEl.closest(".v-dialog") || document;
 
       const mcPrefix = formatMcEinstellungen(s);
-      const fullText = [mcPrefix, s.anweisung].filter(Boolean).join(" ").slice(0, 240);
+      const ohneTitel = [mcPrefix, s.anweisung].filter(Boolean).join(" ") || s.titel || "";
+      const mitTitel = `${s.titel}: ${ohneTitel}`;
+      const fullText = (connect && s.titel && ohneTitel !== s.titel && mitTitel.length <= 240 ? mitTitel : ohneTitel).slice(0, 240);
       const schreibeAnweisung = () => {
         const descEl = schrittDialog.querySelector('textarea[placeholder="z. B. Zwiebeln schälen und in feine Ringe schneiden."]');
         if (descEl) setzeWert(descEl, fullText);
@@ -484,7 +494,7 @@
         }, 2000);
         let progGewaehlt = false;
         if (progInput) {
-          const zielProg = mappeAutomatikprogramm(s).toLowerCase();
+          const zielProg = programm.toLowerCase();
           const slot = progInput.closest(".v-input__slot") || progInput;
 
           // Sauberes Öffnen ohne Doppelklick-Race: je Versuch nur eine Öffnungsmethode!
@@ -532,10 +542,10 @@
 
           if (progGewaehlt) {
             // Nach Auswahl eines Programms: echte Regler setzen!
-            const aktiveBox = titelEl.closest(".v-dialog, .v-card") || document;
+            const aktiveBox = connectDialog || titelEl.closest(".v-dialog, .v-card") || document;
 
             // 0) Waage: Zielgewicht (Vorgabe 5 g) im Feld .parameter-weight-field
-            if (mappeAutomatikprogramm(s) === "Waage" && Number(s.gewicht_g) > 0) {
+            if (programm === "Waage" && Number(s.gewicht_g) > 0) {
               const gewEl = aktiveBox.querySelector(".parameter-weight-field input");
               if (!setzeWert(gewEl, Math.round(Number(s.gewicht_g)))) zeige(`S${i + 1}: Gewichtsfeld nicht gefunden`, true);
             }
@@ -543,7 +553,7 @@
             // 1) Dauer: Min. / Sek.
             let dauer = Math.max(0, Math.round(Number(s.dauer_sekunden || 0)));
             // Wie static/core.js: „Fester Teig“ erst ab 1 Minute speicherbar (für ältere Rezepte in der Zwischenablage)
-            if (mappeAutomatikprogramm(s) === "Fester Teig" && dauer > 0 && dauer < 60) dauer = 60;
+            if (programm === "Fester Teig" && dauer > 0 && dauer < 60) dauer = 60;
             if (dauer > 0) {
               const zeitInputs = [...aktiveBox.querySelectorAll('input[type="number"], input[placeholder="0"]')]
                 .filter((el) => !istConsent(el) && istSichtbar(el) && el !== titelEl);
@@ -608,7 +618,10 @@
       }
       okBtn.click();
 
-      const geschlossen = await warteAuf(() => !document.querySelector('input[placeholder="z. B. Zwiebeln vorbereiten"]'), 3500);
+      const geschlossen = await warteAuf(
+        () => (connectDialog ? !istSichtbar(connectDialog) : !document.querySelector('input[placeholder="z. B. Zwiebeln vorbereiten"]')),
+        3500
+      );
       if (!geschlossen) {
         return `Stopp bei Schritt ${i + 1}: Dialog blieb offen`;
       }
@@ -621,6 +634,7 @@
 
   // Rezept kommt aus Zwischenablage, Textfeld oder sessionStorage: immer erst prüfen
   const SPEICHER = "cooki_rezept";
+  const CONNECT = "cooki-mc-connect/v1";
   const KEIN_REZEPT = "Das ist kein CooKI-Rezept. Kopiere es in CooKI noch einmal.";
 
   // Kurze Prüfung auf Größe, Format und Listen. Streng geprüft hat schon CooKI selbst (validateRecipe).
@@ -633,10 +647,10 @@
       throw new Error(KEIN_REZEPT);
     }
     if (r?.schema === "cooki/v1") {
-      throw new Error("Dieses Rezept ist nicht für den Monsieur Cuisine Smart. Stell in CooKI dein Gerät um und erstelle es neu.");
+      throw new Error("Dieses Rezept ist nicht für den Monsieur Cuisine Smart oder Connect. Stell in CooKI dein Gerät um und erstelle es neu.");
     }
     const liste = (l) => Array.isArray(l) && l.length <= 100 && l.every((e) => e && typeof e === "object");
-    const passt = r?.schema === "cooki-mc-smart/v1" || r?.schema === "kochki-mc-smart/v1";
+    const passt = r?.schema === "cooki-mc-smart/v1" || r?.schema === "kochki-mc-smart/v1" || r?.schema === CONNECT;
     if (!passt || typeof r.titel !== "string" || !liste(r.zutaten) || !liste(r.schritte)) throw new Error(KEIN_REZEPT);
     return r;
   }
@@ -800,6 +814,12 @@
     try {
       const rezept = await holeRezept();
       if (!rezept) return;
+      // Die Seite nennt ihr Gerät auf einem Knopf oben. Smart-Werte passen nicht zum Connect und umgekehrt.
+      const seitengeraet = alleButtons().map((b) => /^mc\s+(smart|connect)$/i.exec(b.innerText.trim())?.[1].toLowerCase()).find(Boolean);
+      const rezeptgeraet = rezept.schema === CONNECT ? "connect" : "smart";
+      if (seitengeraet && seitengeraet !== rezeptgeraet) {
+        return zeige(`Dein Rezept ist für den ${rezeptgeraet === "smart" ? "Smart" : "Connect"}, diese Seite für den ${seitengeraet === "smart" ? "Smart" : "Connect"}. Öffne Monsieur Cuisine über den Knopf in CooKI.`, true);
+      }
       zeige("Ich fülle die Seite aus …");
       const nums0 = sichtbareInputs().filter((el) => el.type === "number" && el.placeholder === "0");
 
