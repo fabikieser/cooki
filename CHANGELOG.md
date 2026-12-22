@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.6.0] – 2026-12-23
+
 ### Geändert
 - Der Weg über die KI ist klarer: drei nummerierte Schritte, eindeutige Knöpfe wie „Rezept mit Gemini erstellen“ und danach ein Fenster, das sagt, dass der Auftrag kopiert ist und was bei der KI zu tun ist.
 
