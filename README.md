@@ -123,6 +123,10 @@ Ideen, Fehler und Verbesserungen sind willkommen, auch ohne Programmierkenntniss
 
 Wie es geht, steht in [CONTRIBUTING.md](CONTRIBUTING.md), was sich geändert hat, im [CHANGELOG](CHANGELOG.md).
 
+## Unterstützen
+
+CooKI ist und bleibt kostenlos. Wer mag, kann das Projekt mit einem [freiwilligen Trinkgeld](https://buy.stripe.com/8x29ATeuh3dp05b9dS6oo02) unterstützen.
+
 ## Hinweise
 
 CooKI ist ein unabhängiges Projekt und keine App von Lidl oder SilverCrest. „Monsieur Cuisine“ ist eine Marke der jeweiligen
