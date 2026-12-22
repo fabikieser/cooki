@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Bühne des Lesezeichen-Videos (1080 × 1920). render.mjs ruft window.zeichne(sekunde) je Bild auf.
+     CooKI-Ansichten sind echte Bildschirmfotos, Chrome und das Rezeptformular sind vereinfacht nachgezeichnet. -->
+<html lang="de"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:-apple-system,"Helvetica Neue",sans-serif;color:#fff7f1;background:radial-gradient(ellipse at 80% 70%,rgba(255,107,44,.4),transparent 60%),#0f1419}
+.kopf{position:absolute;left:60px;right:60px;top:110px;text-align:center}
+.nr{display:inline-block;font-size:34px;font-weight:700;color:#ffb28d;border:3px solid rgba(255,138,85,.6);border-radius:99px;padding:8px 30px}
+h1{font-size:66px;line-height:1.12;margin-top:22px;letter-spacing:-.02em}
+/* Handy: 390 × 780 Punkte, auf 1,66 vergrößert */
+.handy{position:absolute;left:216px;top:420px;width:390px;height:780px;transform:scale(1.66);transform-origin:0 0;border-radius:34px;overflow:hidden;background:#fff;color:#1f1a17;box-shadow:0 0 0 8px #05080b,0 24px 60px rgba(0,0,0,.6)}
+.leiste{height:80px;padding:26px 10px 8px;background:#eef0f3;display:flex;gap:8px;align-items:center;font-size:15px}
+.adr{flex:1;min-width:0;height:44px;border-radius:22px;background:#fff;padding:0 16px;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.adr.an{box-shadow:0 0 0 2px #ff6b2c}
+.punkte{width:30px;text-align:center;font-size:24px;font-weight:700}
+.inhalt{position:absolute;left:0;right:0;top:80px;bottom:0;overflow:hidden;background:#fff}
+.inhalt>img{width:390px;display:block}
+.karte{position:absolute;background:#fff;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:14px}
+.zeile{display:flex;align-items:center;gap:14px;height:48px;font-size:16px}
+.knopf{border-radius:12px;min-height:48px;padding:0 16px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.feld{border:1.5px solid #8b8f96;border-radius:8px;padding:11px 12px;min-height:46px;font-size:15px;margin-top:6px;overflow-wrap:anywhere;line-height:1.35}
+.name{font-size:13px;color:#5d6066;margin-top:14px}
+.finger{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,107,44,.42);border:4px solid #ff6b2c;z-index:9}
+.schluss{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:34px}
+.schluss img{width:440px;border-radius:100px}.schluss b{font-size:130px}.schluss p{font-size:50px;line-height:1.35;padding:0 80px;color:#f0e2d9}
+.unter{position:absolute;left:60px;right:60px;bottom:52px;text-align:center;font-size:36px;line-height:1.3;font-weight:600;min-height:94px;display:flex;align-items:center;justify-content:center;text-wrap:balance}
+</style></head><body><script>
+const O='<span style="color:#ff8a55">KI</span>'
+const CODE="javascript:(()=>{const s=document.createElement('script');s.src='https://cooki.kieserit.io/ausfuellen.js…"
+const url=(t,an)=>`<div class="leiste"><div class="adr ${an?'an':''}">${t}</div><div class="punkte">⋮</div></div>`
+const img=(n)=>`<div class="inhalt"><img src="bilder/${n}.png"></div>`
+const tipp=(p,a,b,x,y)=>p>a&&p<b?`<div class="finger" style="left:${x}px;top:${y}px;transform:scale(${1.25-.35*Math.min(1,(p-a)/((b-a)*.6))})"></div>`:''
+const schreib=(t,p,a,b)=>t.slice(0,Math.round(t.length*Math.max(0,Math.min(1,(p-a)/(b-a)))))
+// Nachgezeichnetes Formular; „voll“ zeigt die ausgefüllten Werte
+const form=(seite,voll)=>{const f=(n,v)=>`<div class="name">${n}</div><div class="feld">${voll?v:''}</div>`
+ return `<div class="inhalt" style="padding:18px"><div style="font-size:13px;color:#777">Beispielansicht</div><div style="font-size:23px;font-weight:700;margin-top:4px">Rezept erstellen</div>`+(seite==1?f('Name','CooKI – Cremige Tomaten-Gnocchi')+f('Beschreibung','Feierabend-Gericht in einem Topf')+f('Portionen','4 Portionen'):f('Vorbereitung','10 Min.')+f('Gesamt','25 Min.'))+'</div>'}
+const bar=(m)=>`<div style="position:absolute;left:8px;right:8px;bottom:10px;background:#101820;color:#f3f6f8;border:1px solid #ff6b2c;border-radius:14px;padding:12px"><div style="display:flex;gap:8px;align-items:center;font-size:14px"><strong style="color:#ff6b2c;font-size:17px">CooKI</strong>Cremige Tomaten-Gnocchi</div><div style="color:#2ecc71;font-size:14px;min-height:20px;margin:8px 0">${m}</div><div style="display:flex;gap:8px"><div class="knopf" style="flex:1;background:#ff6b2c;color:#101820">Ausfüllen</div><div class="knopf" style="flex:1;background:#263847">Weiter</div></div></div>`
+const BILD={
+ 2:p=>url('cooki.kieserit.io/erweiterung.html')+img(p<.8?'v1':'v2')+tipp(p,.58,.82,195,411),
+ 3:p=>url('cooki.kieserit.io/erweiterung.html')+img('v2')+tipp(p,.12,.3,366,48)+(p>.28&&p<.62?`<div class="karte" style="right:8px;top:70px;width:250px"><div class="zeile" style="justify-content:space-around;font-size:26px"><span>→</span><span style="color:#d9480f">☆</span><span>⤓</span><span>↻</span></div><div class="zeile">Neuer Tab</div><div class="zeile">Lesezeichen</div></div>`+tipp(p,.42,.62,226,108):'')+(p>=.62?`<div style="position:absolute;left:10px;right:10px;bottom:14px;background:#2b2f36;color:#fff;border-radius:12px;padding:0 16px;display:flex;justify-content:space-between" class="zeile"><span>★ Lesezeichen gespeichert</span><b style="color:#ffb28d">Bearbeiten</b></div>`:''),
+ 4:p=>p<.2?BILD[3](.9)+tipp(p,.02,.2,322,742):`<div class="leiste" style="font-size:19px;font-weight:600">← Lesezeichen bearbeiten</div><div class="inhalt" style="padding:14px 18px"><div class="name">Name</div><div class="feld">${p<.32?'Rezepte übertragen – CooKI':schreib('CooKI',p,.34,.48)}</div><div class="name">URL</div><div class="feld" style="min-height:110px">${p<.68?'https://cooki.kieserit.io/erweiterung.html':p<.8?'':CODE}</div><div style="margin-top:18px;color:#d9480f;font-size:15px;font-weight:600">${p<.68?'':p<.8?'Adresse gelöscht …':'✓ Code eingefügt'}</div></div>`+tipp(p,.24,.34,160,140)+tipp(p,.56,.68,190,240)+tipp(p,.72,.8,190,240),
+ 5:p=>url('cooki.kieserit.io')+img(p<.62?'v3':'v4')+tipp(p,.38,.62,171,455)+tipp(p,.76,.97,158,438),
+ 6:p=>url(p<.42?'monsieur-cuisine.com':p>.92?'monsieur-cuisine.com':schreib('CooKI',p,.5,.66)+'<span style="color:#ff6b2c">|</span>',p>=.42&&p<=.92)+form(1,false)+(p>.68&&p<=.92?`<div class="karte" style="left:10px;right:10px;top:84px"><div class="zeile"><span style="font-size:25px;color:#d9480f">★</span><div><b>CooKI</b><div style="font-size:12px;color:#777">javascript:(()=&gt;{const s=…</div></div></div></div>`+tipp(p,.76,.92,150,124):'')+tipp(p,.3,.42,170,48)+(p>.92?bar('') :''),
+ 7:p=>url('monsieur-cuisine.com')+form(p<.56?1:2,p>.36&&p<.56||p>.7)+bar(p>.36&&p<.56?'OK: Titel, Beschreibung, Portionen …':p>.7?'OK: Vorb. 10 Min., Gesamt 25 Min.':'')+tipp(p,.22,.36,100,734)+tipp(p,.44,.56,288,734)+tipp(p,.6,.7,100,734),
+}
+let S
+window.init=(s)=>{S=s}
+window.zeichne=(t)=>{
+ const s=S.find(x=>t<x.ende)||S.at(-1), p=Math.min(1,(t-s.start)/(s.ende-s.start-.35))
+ const u=`<div class="unter">${s.untertitel}</div>`
+ if(s.nr===1||s.nr===8) document.body.innerHTML=`<div class="schluss"><img src="bilder/roboter.png"><b>Coo${O}</b><p>${s.titel}</p></div>${u}`
+ else document.body.innerHTML=`<div class="kopf"><span class="nr">${s.teil}</span><h1>${s.titel}</h1></div><div class="handy">${BILD[s.nr](p)}</div>`+u
+}
+</script></body></html>

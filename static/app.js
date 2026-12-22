@@ -379,6 +379,8 @@ $("btn-text").onclick = () => kopiere(formatAsText(aktuell.rezept), () => melde(
 $("btn-drucken").onclick = () => window.print();
 $("btn-uebertragen").onclick = () => {
   $("uebertragen-box").hidden = false;
+  // In die Bildmitte, sonst verdeckt die Meldung unten am Handy den Knopf „Monsieur Cuisine öffnen“
+  $("uebertragen-box").scrollIntoView({ block: "center" });
   kopiere(JSON.stringify(aktuell.rezept, null, 2), () => melde("Rezept ist kopiert."));
 };
 

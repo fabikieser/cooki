@@ -40,6 +40,7 @@ npm run test:browser     # Oberfläche und Ausfüllhilfe im Browser
 | `static/core.js` | Geräteprofile, Auftrag an die KI, Prüfung, Umrechnen, Teilen |
 | `static/app.js`, `index.html`, `style.css` | Oberfläche, reines JavaScript ohne Framework |
 | `extension/` | Ausfüllhilfe für monsieur-cuisine.com (Erweiterung und Lesezeichen) |
+| `video/` | Bühne und Skript für das Video zum Lesezeichen |
 | `deploy/` | Skript und Webserver-Beispiel für eine eigene Instanz |
 
 ## Hinweise

@@ -2,6 +2,12 @@
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- Video auf der Einrichtungsseite: So geht das CooKI-Lesezeichen am Android-Handy.
+
+### Behoben
+- Am Handy verdeckt die Meldung „Rezept ist kopiert“ nicht mehr den Knopf „Monsieur Cuisine öffnen“.
+
 ## [1.0.1] – 2026-12-22
 
 ### Geändert

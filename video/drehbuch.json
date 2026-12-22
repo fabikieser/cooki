@@ -1,0 +1,10 @@
+[
+ {"nr":1,"titel":"So füllt sich dein Rezept am Android-Handy selbst aus","untertitel":"Das richtest du nur einmal ein."},
+ {"nr":2,"teil":"Einrichten 1 von 3","titel":"Code kopieren","untertitel":"Anleitung in Chrome öffnen, auf „Code kopieren“ tippen."},
+ {"nr":3,"teil":"Einrichten 2 von 3","titel":"Als Lesezeichen speichern","untertitel":"Auf ⋮ und dann auf den Stern tippen."},
+ {"nr":4,"teil":"Einrichten 3 von 3","titel":"Lesezeichen bearbeiten","untertitel":"Name: CooKI. Adresse löschen und den Code einfügen."},
+ {"nr":5,"teil":"Benutzen 1 von 3","titel":"Rezept übertragen","untertitel":"„An Monsieur Cuisine übertragen“, dann „Monsieur Cuisine öffnen“."},
+ {"nr":6,"teil":"Benutzen 2 von 3","titel":"„CooKI“ oben eintippen","untertitel":"Anmelden, „Rezept erstellen“ öffnen, „CooKI“ eintippen und den Eintrag mit dem Stern wählen."},
+ {"nr":7,"teil":"Benutzen 3 von 3","titel":"Ausfüllen und Weiter","untertitel":"Auf jeder Seite ausfüllen. Zum Schluss prüfen und privat speichern."},
+ {"nr":8,"titel":"Kostenlos für alle, die gerne kochen","untertitel":"cooki.kieserit.io"}
+]

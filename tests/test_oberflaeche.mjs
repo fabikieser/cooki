@@ -15,8 +15,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT || "playwright");
 const wurzel = fileURLToPath(new URL("..", import.meta.url));
 execFileSync("bash", [join(wurzel, "scripts/bauen.sh")], { stdio: "inherit" });
 
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
-const TYPEN = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".png": "image/png", ".webmanifest": "application/manifest+json", ".txt": "text/plain", ".zip": "application/zip" };
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const TYPEN = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".png": "image/png", ".webmanifest": "application/manifest+json", ".mp4": "video/mp4", ".txt": "text/plain", ".zip": "application/zip" };
 const server = createServer((req, res) => {
   let pfad = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
   if (pfad === "/") pfad = "/index.html";

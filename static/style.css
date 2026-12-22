@@ -257,3 +257,5 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
   .karte { border: 0; padding: 0; margin-bottom: 16px; }
   .schritte li { break-inside: avoid; }
 }
+
+.video { display: block; width: min(100%, 340px); height: auto; margin: 0 auto; border-radius: 18px; }
