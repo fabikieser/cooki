@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.1.0] – 2026-12-22
+
 ### Hinzugefügt
 - Video auf der Einrichtungsseite: So geht das CooKI-Lesezeichen am Android-Handy.
 
