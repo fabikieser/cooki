@@ -5,9 +5,12 @@ import {
 } from "./core.js";
 import qrcode from "./vendor/qrcode.mjs";
 
+// Schlüssel im localStorage. Nie umbenennen, sonst sind gespeicherte Rezepte der Nutzer nicht mehr zu finden.
 const SPEICHER = { rezepte: "cooki_rezepte_v1", geraet: "cooki_geraet_v1", ohne: "cooki_ohne_v1", byok: "cooki_byok_v1" };
+// Vorgaben für Nutzer mit eigenem Schlüssel (im Formular änderbar) und die Chat-Seiten für alle anderen
 const MODELLE = { gemini: "gemini-3.5-flash-lite", openai: "gpt-5.4-nano", anthropic: "claude-haiku-5-5" };
 const KI_SEITEN = { gemini: "https://gemini.google.com/app", chatgpt: "https://chatgpt.com/", claude: "https://claude.ai/new" };
+// Beschriftung und Beispiel des Eingabefelds, je nach Art des Wunsches
 const EINGABE = {
   wunsch: ["Dein Wunsch", "z. B. Cremige Tomaten-Gnocchi, eine Zucchini muss noch weg"],
   reste: ["Was ist noch da?", "z. B. 3 Eier, halbe Paprika, gekochte Kartoffeln, etwas Käse"],
@@ -15,6 +18,7 @@ const EINGABE = {
   foto: ["Hinweise zum Foto (freiwillig)", "z. B. bitte ohne Alkohol"],
 };
 
+// Kurzformen: Element holen, Element bauen. Fremder Text kommt nur per textContent in die Seite, nie als HTML.
 const $ = (id) => document.getElementById(id);
 const neu = (tag, text = "", klasse = "") => {
   const e = document.createElement(tag);
@@ -25,11 +29,13 @@ const neu = (tag, text = "", klasse = "") => {
 
 /** Gerade angezeigtes Rezept: {rezept, quelle, gespeichert, geteilt} */
 let aktuell = null;
+// umPortionen: Zahl beim Umrechnen eines Rezepts, portionen: Zahl für den nächsten Auftrag an die KI
 let umPortionen = 4;
 let portionen = 4;
 
 // --- Speicher ----------------------------------------------------------------------------------------------------
 
+/** Liest eine Einstellung; fehlt sie oder ist sie beschädigt, gilt die Vorgabe. */
 function lese(schluessel, vorgabe) {
   try {
     return JSON.parse(localStorage.getItem(schluessel)) ?? vorgabe;
@@ -59,6 +65,7 @@ function lesbare() {
   });
 }
 
+/** Schreibt die ganze Rezeptliste und wirft einen verständlichen Fehler, wenn der Browser das ablehnt. */
 function schreibe(liste) {
   try {
     localStorage.setItem(SPEICHER.rezepte, JSON.stringify(liste));
@@ -71,6 +78,7 @@ function schreibe(liste) {
   zeigeAnzahl();
 }
 
+/** Stellt neue Rezepte oben in die Liste. */
 function fuegeHinzu(eintraege) {
   const liste = bestand();
   if (!liste) throw new Error("Der Rezeptspeicher ist beschädigt. Es wurde nichts überschrieben.");
@@ -83,6 +91,7 @@ function fuegeHinzu(eintraege) {
 // --- Meldungen und Kopieren --------------------------------------------------------------------------------------
 
 let meldungUhr;
+/** Meldung am unteren Rand, auf Wunsch mit Knopf (z. B. „Rückgängig“). */
 function melde(text, { fehler = false, aktion } = {}) {
   clearTimeout(meldungUhr);
   $("status").textContent = text;
@@ -115,6 +124,7 @@ function kopiere(text, erfolg) {
 
 // --- Gerät -------------------------------------------------------------------------------------------------------
 
+/** Gespeichertes Gerät oder `null`, wenn noch keins gewählt ist. */
 function meinGeraet() {
   const g = lese(SPEICHER.geraet, null);
   return g && Object.hasOwn(GERAETE, g.geraet) ? g : null;
@@ -164,6 +174,7 @@ $("btn-geraet").onclick = () => {
 
 const art = () => $("wunsch-form").elements.art.value;
 
+/** Passt Eingabefeld und Hinweise an die gewählte Art an (Wunsch, Reste, Text, Foto). */
 function zeigeArt() {
   const a = art();
   [$("eingabe-label").textContent, $("eingabe").placeholder] = EINGABE[a];
@@ -187,6 +198,7 @@ $("ohne").oninput = () => {
   } catch { /* dann merkt er es sich eben nicht */ }
 };
 
+/** Baut aus dem Formular den Auftrag für die KI. */
 function auftrag() {
   const eingabe = $("eingabe").value;
   if (art() !== "foto" && !eingabe.trim()) {
@@ -220,6 +232,7 @@ $("btn-nur-kopieren").onclick = () => {
 
 // --- Antwort übernehmen ------------------------------------------------------------------------------------------
 
+/** Macht aus der eingefügten KI-Antwort ein geprüftes Rezept. */
 function ausAntwort(raw) {
   const daten = extractJson(raw);
   // Lässt die KI das Gerät weg, gilt das gewählte, nicht automatisch der MC Smart
@@ -260,6 +273,7 @@ $("btn-einfuegen").onclick = async () => {
 
 // --- Beispiel ----------------------------------------------------------------------------------------------------
 
+/** Fertiges Beispielrezept, damit man CooKI ohne KI ausprobieren kann. */
 function beispiel(geraet) {
   const s = (titel, anweisung, rest) => ({ titel, anweisung, ...rest });
   const maschine = [
@@ -299,6 +313,7 @@ function ohneFragment() {
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
 }
 
+/** Zeigt ein Rezept an und macht es zum aktuellen, auf das sich alle Knöpfe der Ansicht beziehen. */
 function zeigeRezept(eintrag) {
   aktuell = eintrag;
   if (!eintrag.geteilt) ohneFragment();
@@ -386,6 +401,7 @@ $("btn-uebertragen").onclick = () => {
 
 // --- Rezeptbild (nur MC Smart) -----------------------------------------------------------------------------------
 
+// Titelbild fürs Gerät: eigenes Foto oder ruhige Farbfläche. Entsteht im Browser, nichts wird hochgeladen.
 let aktuellesFotoImg = null;
 const cookiLogoImg = new Image();
 cookiLogoImg.onload = () => {
@@ -393,6 +409,7 @@ cookiLogoImg.onload = () => {
 };
 cookiLogoImg.src = "/static/cooki-logo-512.jpg";
 
+/** Pfad eines Rechtecks mit runden Ecken. */
 function drawRoundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -421,7 +438,7 @@ function drawRezeptBild(rezept) {
   } else {
     // Ruhige, mittelhelle Fläche ohne Text: Das Gerät blendet weiße Schrift (Schritttext oben links, Gewicht
     // in der Mitte, Skala unten) direkt auf das Bild. Dunkel wirkt erdrückend, zu hell macht die weiße Schrift
-    // unlesbar (Foto vom Gerät 21.12.2026). Den Rezepttitel zeigt das Gerät ohnehin selbst.
+    // unlesbar. Den Rezepttitel zeigt das Gerät ohnehin selbst.
     const bg = ctx.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0, "#a89a8c");
     bg.addColorStop(1, "#8f8478");
@@ -491,6 +508,7 @@ $("btn-bild").onclick = () => ladeHerunter(`${dateiname(aktuell.rezept.titel)}-c
 
 // --- Teilen ------------------------------------------------------------------------------------------------------
 
+/** Zeichnet den QR-Code; `false`, wenn der Link dafür zu lang ist (dann bleibt nur der Link). */
 function zeichneQr(link) {
   if (link.length > 2300) return false;
   let qr;
@@ -538,6 +556,7 @@ $("btn-teilen").onclick = async () => {
   $("teilen").showModal();
 };
 
+/** Öffnet ein geteiltes Rezept aus der Adresse, beim Start und wenn sich der Teil hinter dem # ändert. */
 async function oeffneLink() {
   try {
     const rezept = await rezeptAusFragment(location.hash);
@@ -557,6 +576,7 @@ function zeigeAnzahl() {
   $("anzahl").textContent = lesbare().length;
 }
 
+/** Baut „Meine Rezepte“ neu auf, gefiltert nach dem Suchfeld. */
 function zeigeListe() {
   const alle = lesbare();
   const suche = $("suche").value.trim().toLowerCase();
@@ -576,6 +596,7 @@ function zeigeListe() {
   if (!treffer.length) $("meine-liste").append(neu("li", alle.length ? "Nichts gefunden." : "Noch keine Rezepte gespeichert."));
 }
 
+/** Löscht ein Rezept und bietet an, es an derselben Stelle wieder einzusetzen. */
 function loesche(id) {
   const liste = bestand();
   const stelle = liste.findIndex((e) => e?.id === id);
@@ -657,6 +678,7 @@ const uhr = (ms) => {
 };
 const restVon = (t) => (t.ende ? Math.max(0, t.ende - Date.now()) : t.rest);
 
+/** Hält den Bildschirm beim Kochen an. Der Browser hebt das beim Wegwechseln auf, daher unten der erneute Aufruf. */
 async function bleibWach() {
   try {
     wachhalter = await navigator.wakeLock?.request("screen");
@@ -667,6 +689,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && $("koch").open) bleibWach();
 });
 
+/** Vibration und drei Töne, wenn ein Timer abgelaufen ist. */
 function klingel() {
   navigator.vibrate?.([400, 200, 400, 200, 400]);
   if (!audio) return;
@@ -680,6 +703,7 @@ function klingel() {
   }
 }
 
+/** Zeichnet den Timer des offenen Schritts und eine Leiste mit den Timern der anderen Schritte. */
 function zeigeTimer() {
   const s = kochRezept.schritte[kochIndex];
   const t = timer.get(kochIndex);
@@ -706,6 +730,7 @@ function zeigeTimer() {
   });
 }
 
+/** Läuft viermal pro Sekunde, solange ein Timer aktiv ist, und schaltet sich danach selbst ab. */
 function tick() {
   for (const [i, t] of timer) {
     if (t.ende && Date.now() >= t.ende) {
@@ -724,6 +749,7 @@ function tick() {
   }
 }
 
+/** Zeigt den aktuellen Schritt im Kochmodus. */
 function zeigeSchritt() {
   const s = kochRezept.schritte[kochIndex];
   const anzahl = kochRezept.schritte.length;
@@ -773,12 +799,15 @@ $("btn-timer-neu").onclick = () => {
 
 // --- Eigener KI-Schlüssel ----------------------------------------------------------------------------------------
 
+// „byok“ = bring your own key: Der Schlüssel liegt nur in diesem Browser und geht nur an den gewählten Anbieter.
+/** Einstellungen dafür, mit Vorgaben ergänzt. */
 function byok() {
   const cfg = lese(SPEICHER.byok, {});
   const provider = Object.hasOwn(MODELLE, cfg.provider) ? cfg.provider : "gemini";
   return { provider, model: cfg.model || MODELLE[provider], key: cfg.key || "" };
 }
 
+/** Der direkte Weg geht nur mit Schlüssel und nicht mit Foto (das Bild hängt im Chat der KI an). */
 function zeigeByokKnopf() {
   const foto = art() === "foto";
   const hatKey = Boolean(byok().key);
@@ -794,9 +823,11 @@ function zeigeByok() {
   zeigeByokKnopf();
 }
 
+/** Fragt den gewählten Anbieter direkt aus dem Browser und gibt den Antworttext zurück. */
 async function frageKi(prompt) {
   const { provider, model, key } = byok();
   const nachricht = [{ role: "user", content: prompt }];
+  // Je Anbieter: Adresse, Kopfzeilen, Anfrage und wo in der Antwort der Text steht
   const [url, headers, body, antwort] = {
     gemini: () => [
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,

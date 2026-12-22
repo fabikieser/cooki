@@ -3,6 +3,7 @@
  * Geräteprofile, Prompt-Bau, Prüfung von Rezepten (auch aus fremden Links/Dateien), Umrechnen, Teilen, Export.
  */
 
+/** Arbeitsweisen, die ein Schritt haben darf. Alles andere behandelt `validateRecipe` als „manuell“. */
 export const ERLAUBTE_MODI = new Set([
   "manuell",
   "wiegen",
@@ -46,6 +47,7 @@ export const ARTEN = {
   },
 };
 
+/** Sekunden als „5 Min. 30 Sek.“, leer bei 0. */
 export function formatDauer(sek) {
   if (!sek || sek <= 0) return "";
   const m = Math.floor(sek / 60);
@@ -55,6 +57,7 @@ export function formatDauer(sek) {
   return `${s} Sek.`;
 }
 
+// Bausteine des Auftrags: technische Regeln und Beispielschritt, je nachdem, ob das Gerät eine Maschine ist
 const REGELN_MASCHINE = (tempMax) => `- temperatur_c: 0 (aus) oder 37 bis ${tempMax} °C
 - stufe: 0 (aus) oder 1 bis 10
 - turbo: nur true bei kurzem Zerkleinern ohne Hitze (temperatur_c = 0)
@@ -124,6 +127,7 @@ JSON-Format:
 }`;
 }
 
+/** Holt das Rezept aus der KI-Antwort, auch wenn davor oder danach noch Text oder ein Codeblock steht. */
 export function extractJson(raw) {
   if (!raw || typeof raw !== "string" || !raw.trim()) {
     throw new Error("Bitte zuerst die KI-Antwort einfügen.");
@@ -139,10 +143,12 @@ export function extractJson(raw) {
   }
 }
 
+/** Kürzer lässt sich „Fester Teig“ auf monsieur-cuisine.com nicht speichern. */
 export const MIN_KNETEN_SEKUNDEN = 60;
 
 // Obergrenzen für Rezepte aus fremder Hand (geteilte Links, Sicherungsdateien)
 const MAX_EINTRAEGE = 100;
+// Wandeln beliebige Eingaben in saubere Werte um: Text gekürzt, Zahl immer endlich, Zahl in festen Grenzen
 const text = (v, max) => (v === null || v === undefined || typeof v === "object" ? "" : String(v)).trim().slice(0, max);
 const zahl = (v, vorgabe = 0) => {
   const n = Number(v ?? vorgabe);
@@ -156,6 +162,11 @@ export function geraetVon(input) {
   return Object.hasOwn(GERAETE, input?.geraet) ? input.geraet : "mcsmart";
 }
 
+/**
+ * Wichtigste Schutzstelle: Jedes Rezept läuft hier durch, egal ob aus KI-Antwort, Link, Sicherung oder Speicher.
+ * Gibt ein neues Objekt nur mit bekannten Feldern zurück. Gefährliches oder Unbrauchbares (falsche Temperatur, fehlende
+ * Zutaten) wirft einen Fehler mit verständlichem Text, Nebensächliches bekommt eine Vorgabe.
+ */
 export function validateRecipe(input) {
   if (!input || typeof input !== "object") {
     throw new Error("Rezeptdaten fehlen oder sind ungültig.");
@@ -211,7 +222,7 @@ export function validateRecipe(input) {
     }
 
     const modus = ERLAUBTE_MODI.has(s?.modus) ? s.modus : "manuell";
-    // „Fester Teig“ nimmt auf monsieur-cuisine.com erst ab 1 Minute an (Speichern sonst gesperrt, geprüft 21.12.2026)
+    // Zu kurzes Kneten anheben, sonst sperrt monsieur-cuisine.com das Speichern
     if (geraet === "mcsmart" && modus === "kneten" && dauer > 0 && dauer < MIN_KNETEN_SEKUNDEN) dauer = MIN_KNETEN_SEKUNDEN;
 
     // Waage braucht ein Zielgewicht; fehlt es, aus der genannten Zutat (g/ml) ableiten, sonst Textschritt
@@ -238,6 +249,7 @@ export function validateRecipe(input) {
   });
 
   const nwRaw = input.naehrwerte && typeof input.naehrwerte === "object" ? input.naehrwerte : {};
+  // Nährwerte sind freiwillig: unbekannt bleibt `null`, damit nie eine erfundene 0 angezeigt wird
   const toNum = (v) => {
     if (v === null || v === undefined || v === "") return null;
     const n = Number(v);
@@ -288,6 +300,7 @@ export function schrittAngaben(s) {
   return a;
 }
 
+/** Rezept als lesbarer Text (Markdown) zum Kopieren und Weiterschicken. */
 export function formatAsText(rezept) {
   const lines = [
     `# ${rezept.titel}`,
@@ -339,10 +352,11 @@ export function skaliereRezept(rezept, portionen) {
 // --- Teilen per Link -------------------------------------------------------------------------------------------
 // Das Rezept steckt gepackt hinter dem # der Adresse. Diesen Teil schickt der Browser nie an einen Server.
 
-/** Entpackt höchstens so viel (Schutz vor „Zip-Bomben“ in fremden Links). */
+// Obergrenzen für fremde Links: Ein kleiner Link könnte sich sonst beim Entpacken riesig aufblähen („Zip-Bombe“)
 const MAX_LINK_ZEICHEN = 40_000;
 const MAX_ENTPACKT = 300_000;
 
+/** Schickt Bytes durch einen Packer oder Entpacker und bricht ab, sobald mehr als `max` Bytes herauskommen. */
 async function durchStrom(bytes, strom, max = Infinity) {
   const leser = new Blob([bytes]).stream().pipeThrough(strom).getReader();
   const teile = [];
@@ -373,6 +387,7 @@ function schlank(rezept) {
   );
 }
 
+/** Rezept → `r=…` für die Adresse: JSON packen, dann Base64 mit Zeichen, die in Links erlaubt sind. */
 export async function rezeptZuFragment(rezept) {
   const bytes = await durchStrom(new TextEncoder().encode(schlank(rezept)), new CompressionStream("deflate-raw"));
   let binaer = "";
@@ -398,6 +413,7 @@ export async function rezeptAusFragment(hash) {
 
 // --- Sicherungsdatei -------------------------------------------------------------------------------------------
 
+/** Inhalt der Sicherungsdatei mit allen gespeicherten Rezepten. */
 export function baueSicherung(eintraege) {
   return JSON.stringify({ format: "cooki-sicherung/v1", erstellt: new Date().toISOString(), rezepte: eintraege }, null, 1);
 }

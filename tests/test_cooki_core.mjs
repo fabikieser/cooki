@@ -1,3 +1,5 @@
+// Tests der Kernlogik (static/core.js): Auftrag an die KI, Prüfung, Umrechnen, Teilen, Sicherung. Ohne Browser und Netz.
+// Aufruf: npm test
 import assert from "node:assert/strict";
 import { buildPrompt, extractJson, formatAsText, formatDauer, validateRecipe } from "../static/core.js";
 

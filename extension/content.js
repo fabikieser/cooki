@@ -1,5 +1,5 @@
 /**
- * CooKI-Leiste für monsieur-cuisine.com (v1.0.0). Füllt ein CooKI-Rezept in „Rezept erstellen“.
+ * CooKI-Leiste für monsieur-cuisine.com. Füllt ein CooKI-Rezept in „Rezept erstellen“.
  *
  * Zwei Startwege, dieselbe Datei (darum keine chrome.*-Aufrufe):
  *   - Erweiterung (Chrome, Edge, Firefox auch für Android): Content Script.
@@ -12,7 +12,11 @@
  *   4. Schritte (Schritt hinzufügen → Titel, Anweisung inkl. MC-Werten, Hinzufügen)
  *
  * Gespeichert oder veröffentlicht wird nie, das bleibt beim Menschen.
- * Verliert nie den Fokus → Vuetify-Dialoge bleiben zuverlässig offen.
+ *
+ * Die Seite gehört nicht zu CooKI und hat keine Schnittstelle. Darum sucht der Code Felder über sichtbare Texte und
+ * Platzhalter und bedient sie wie ein Mensch. Sie ist mit Vue und Vuetify 2 gebaut, das erklärt die Umwege bei
+ * Auswahllisten und Reglern. Die kurzen Pausen (`sleep`) lassen der Seite Zeit, sich neu zu zeichnen.
+ * Ändert sich die Seite, hilft die Anleitung in extension/README.md.
  */
 (() => {
   // Lesezeichen auf fremder Seite angetippt: kurz erklären, sonst nichts tun
@@ -37,6 +41,7 @@
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  // Cookie-Banner (OneTrust) nie anfassen: Einwilligungen entscheidet der Mensch
   const istConsent = (el) =>
     Boolean(el.closest("#onetrust-consent-sdk, #onetrust-pc-sdk, .onetrust-pc-dark-filter")) ||
     String(el.id || "").startsWith("ot-");
@@ -47,8 +52,11 @@
     return r.width > 0 && r.height > 0;
   };
 
+  // Gehört das Element zur CooKI-Leiste selbst?
   const istEigen = (el) => Boolean(el.closest("#cooki-floating-bar"));
 
+  // Schreibt so in ein Feld, dass die Seite es merkt: Vue überschreibt den Setter von `value` und hört auf Ereignisse.
+  // Ein schlichtes `el.value = …` stünde zwar sichtbar im Feld, würde aber nicht gespeichert.
   const setzeWert = (el, wert) => {
     if (!el || wert === undefined || wert === null || wert === "") return false;
     const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -93,11 +101,13 @@
       (el) => !istConsent(el) && el.type !== "hidden" && istSichtbar(el) && !istEigen(el)
     );
 
+  // Alle Beschriftungen eines Felds in einem Text, um es am Namen zu erkennen
   const labelText = (el) => {
     const label = el.id ? document.querySelector(`label[for="${CSS.escape(el.id)}"]`) : null;
     return [label?.innerText, el.placeholder, el.getAttribute("aria-label"), el.name].filter(Boolean).join(" ").toLowerCase();
   };
 
+  // Fragt immer wieder nach, bis `fn` etwas liefert; `null` nach Ablauf der Zeit
   async function warteAuf(fn, timeoutMs = 4000) {
     const start = Date.now();
     while (Date.now() - start < timeoutMs) {
@@ -109,7 +119,7 @@
   }
 
   // Auswahlfeld öffnen und den ersten passenden Eintrag nehmen. Der Klick muss auf den Rahmen des Feldes gehen, das
-  // Eingabefeld selbst reagiert nicht überall (Handy-Ansicht, geprüft 22.12.2026).
+  // Eingabefeld selbst reagiert nicht überall (z. B. in der Handy-Ansicht).
   async function waehleAusListe(feldEl, wuensche) {
     const klein = wuensche.map((w) => w.toLowerCase());
     const eintraege = () =>
@@ -130,6 +140,7 @@
     stk: ["Stück"], "stk.": ["Stück"], stücke: ["Stück"], prise: ["Prise", "Prisen"], prisen: ["Prisen", "Prise"],
   };
 
+  // Gleiche Schreibweise wie in static/core.js. Hier noch einmal, weil diese Datei ohne Importe auskommen muss.
   function formatDauer(sek) {
     if (!sek || sek <= 0) return "";
     const m = Math.floor(sek / 60);
@@ -139,6 +150,7 @@
     return `${s} Sek.`;
   }
 
+  // Geräteeinstellungen als Text, z. B. „[5 Min. · 100 °C · Stufe 2]“, für Schritte ohne Automatikprogramm
   function formatMcEinstellungen(s) {
     const chips = [];
     if (s.dauer_sekunden) chips.push(formatDauer(s.dauer_sekunden));
@@ -150,7 +162,7 @@
     return chips.length ? `[${chips.join(" · ")}]` : "";
   }
 
-  // Seite 1: Rezeptdetails (exakte Struktur aus Live-Scan)
+  // Seite 1: Rezeptdetails (Titel, Beschreibung, Schwierigkeit, Portionen, Nährwerte, Kategorie)
   async function fuelleRezeptdetails(rezept) {
     const felder = sichtbareInputs();
     const hits = [];
@@ -181,7 +193,7 @@
     const portEl = felder.find((el) => el.type === "number" && !labelText(el).includes("brennwert") && el.placeholder !== "-");
     if (setzeWert(portEl, rezept.portionen)) hits.push("Portionen");
 
-    // Einheit daneben (Dropdown, readonly) ist Pflicht: ohne sie bleibt „Rezept vervollständigen“ gesperrt (Fehler 21.12.2026)
+    // Einheit daneben (Dropdown, readonly) ist Pflicht: ohne sie bleibt „Rezept vervollständigen“ gesperrt
     let reihe = portEl;
     for (let i = 0; i < 8 && reihe; i++) {
       reihe = reihe.parentElement;
@@ -260,7 +272,7 @@
 
     const findeKarottenPlus = () => {
       const btns = alleButtons();
-      // Handy-Ansicht: beschrifteter Knopf statt Karotten-Symbol (geprüft 22.12.2026)
+      // Handy-Ansicht: beschrifteter Knopf statt Karotten-Symbol
       const beschriftet = btns.find((b) => /^zutat(en)? hinzufügen$/i.test(b.innerText.trim()));
       if (beschriftet) return beschriftet;
       for (let i = 0; i < btns.length; i++) {
@@ -314,6 +326,7 @@
     return `${angelegt}/${zutaten.length} Zutaten eingefügt`;
   }
 
+  // Modus aus dem Rezept → Name des Automatikprogramms in der Auswahlliste der Seite
   function mappeAutomatikprogramm(s) {
     // Explizit gesetztes Programm im JSON hat immer Vorrang.
     if (s.programm) return s.programm;
@@ -334,6 +347,7 @@
   // Diskrete Temperatur-Stufen des MC Smart (0..20 entsprechen aria-valuemin=0..aria-valuemax=20).
   const TEMP_STUFEN = [0, 37, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130];
 
+  // Der Regler zählt Rastpunkte statt Grad: nächstgelegenen Rastpunkt suchen
   function tempZuSliderIndex(tempC, maxIdx = 20) {
     if (!tempC || tempC <= 0) return 0;
     let bestIdx = 0;
@@ -401,7 +415,7 @@
   }
 
   // Seite 4: Schritte (mit echtem Automatikprogramm + Dauer, Temperatur, Stufe, LINKSLAUF/RECHTSLAUF)
-  // Eine Dauer allein ist kein Geräteschritt: „Ofen vorheizen, 15 Min.“ (modus manuell) bleibt Text (Fehler 21.12.2026)
+  // Eine Dauer allein ist kein Geräteschritt: „Ofen vorheizen, 15 Min.“ (modus manuell) bleibt Text
   const istGeraeteschritt = (s) =>
     Boolean(s.programm || s.turbo || Number(s.temperatur_c) > 0 || Number(s.stufe) > 0 || (s.modus && s.modus !== "manuell"));
 
@@ -417,6 +431,8 @@
     });
   }
 
+  // Legt je Schritt einen Dialog an, füllt ihn und bestätigt ihn. Bricht mit einer Meldung ab, sobald etwas nicht passt,
+  // damit nie unbemerkt ein halber Schritt im Rezept landet.
   async function fuelleSchritte(rezept, zeige) {
     const schritte = mitAnweisung(rezept.schritte || []);
     if (!schritte.length) return "Keine Schritte im JSON";
@@ -438,7 +454,7 @@
 
       setzeWert(titelEl, (s.titel || `Schritt ${i + 1}`).slice(0, 80));
       // Alle späteren Suchen nur im Schritt-Dialog: Die Seite hat einen zweiten (Rückfrage-)Dialog mit eigenem
-      // „Hinzufügen“, den die globale Suche sonst trifft (Fehler 21.12.2026: Programm ohne Auswahl bestätigt)
+      // „Hinzufügen“, den die globale Suche sonst trifft
       const schrittDialog = titelEl.closest(".v-dialog") || document;
 
       const mcPrefix = formatMcEinstellungen(s);
@@ -518,7 +534,7 @@
             // Nach Auswahl eines Programms: echte Regler setzen!
             const aktiveBox = titelEl.closest(".v-dialog, .v-card") || document;
 
-            // 0) Waage: Zielgewicht (Vorgabe 5 g) im Feld .parameter-weight-field, live geprüft 21.12.2026
+            // 0) Waage: Zielgewicht (Vorgabe 5 g) im Feld .parameter-weight-field
             if (mappeAutomatikprogramm(s) === "Waage" && Number(s.gewicht_g) > 0) {
               const gewEl = aktiveBox.querySelector(".parameter-weight-field input");
               if (!setzeWert(gewEl, Math.round(Number(s.gewicht_g)))) zeige(`S${i + 1}: Gewichtsfeld nicht gefunden`, true);
@@ -607,6 +623,7 @@
   const SPEICHER = "cooki_rezept";
   const KEIN_REZEPT = "Das ist kein CooKI-Rezept. Kopiere es in CooKI noch einmal.";
 
+  // Kurze Prüfung auf Größe, Format und Listen. Streng geprüft hat schon CooKI selbst (validateRecipe).
   function pruefeRezept(text) {
     if (new TextEncoder().encode(text).length > 300 * 1024) throw new Error("Das Rezept ist zu groß.");
     let r;
@@ -704,6 +721,7 @@
     msg.style.color = err ? "#ff8a8a" : "#2ecc71";
   };
 
+  // Rezept über alle vier Seiten behalten; sessionStorage endet mit dem Tab
   const merke = (text) => {
     gemerkt = pruefeRezept(text);
     try {
