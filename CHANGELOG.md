@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.2.0] – 2026-12-22
+
 ### Hinzugefügt
 - Monsieur Cuisine Connect (Beta) als eigenes Gerät, auch zum Ausfüllen auf monsieur-cuisine.com.
 
