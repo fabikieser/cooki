@@ -150,6 +150,27 @@ try {
   assert.equal(await page.inputValue("#ohne"), "Nüsse");
   assert.equal(await page.textContent("#geraet-name"), "Monsieur Cuisine Smart");
 
+  // Browser sperrt die Zwischenablage: Hinweis zeigen, von Hand Eingefügtes sofort übernehmen, Halbes stehen lassen
+  {
+    const gesperrt = await browser.newContext({ viewport: { width: 390, height: 740 } });
+    const p = await gesperrt.newPage();
+    await p.addInitScript(() => {
+      navigator.permissions.query = async () => ({ state: "denied" });
+    });
+    await p.goto(ADRESSE);
+    await p.click('[data-geraet="mcsmart"]');
+    await p.click("#btn-einfuegen");
+    await p.waitForFunction(() => document.getElementById("status").textContent.includes("Zwischenablage"));
+    if (process.env.BILDER) await p.screenshot({ path: `${process.env.BILDER}/gesperrt.png` });
+    await p.fill("#antwort", antwort("Suppe").slice(0, 80));
+    assert.equal(await p.isVisible("#rezept"), false);
+    await p.fill("#antwort", antwort("Suppe"));
+    await p.waitForSelector("#rezept:not([hidden])");
+    assert.equal(await p.textContent("#r-titel"), "Suppe");
+    assert.equal(await p.textContent("#anzahl"), "1");
+    await gesperrt.close();
+  }
+
   // Teilen-Link in frischem Kontext
   await page.click("#btn-meine");
   await page.click("#meine-liste li >> nth=0 >> text=Öffnen");

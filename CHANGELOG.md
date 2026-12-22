@@ -2,6 +2,9 @@
 
 ## [Unveröffentlicht]
 
+### Behoben
+- Antwort der KI von Hand eingefügt: Das Rezept erscheint sofort, ohne weiteren Knopf. Sperrt der Browser „Antwort einfügen“, erklärt CooKI, wie man es freigibt.
+
 ## [1.4.0] – 2026-12-22
 
 ### Hinzugefügt
