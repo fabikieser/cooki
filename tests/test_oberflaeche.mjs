@@ -1,0 +1,251 @@
+/**
+ * Oberflächentest: baut dist/, liefert es mit der strengen CSP aus und klickt die Abläufe durch.
+ * Lokal: PLAYWRIGHT=$HOME/Entwicklung/tv-muenster/node_modules/playwright/index.mjs node tests/test_oberflaeche.mjs
+ * BILDER=<Ordner> speichert zusätzlich Bildschirmfotos.
+ */
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const { chromium } = await import(process.env.PLAYWRIGHT || "playwright");
+const wurzel = fileURLToPath(new URL("..", import.meta.url));
+execFileSync("bash", [join(wurzel, "scripts/bauen.sh")], { stdio: "inherit" });
+
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const TYPEN = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".png": "image/png", ".webmanifest": "application/manifest+json", ".txt": "text/plain", ".zip": "application/zip" };
+const server = createServer((req, res) => {
+  let pfad = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
+  if (pfad === "/") pfad = "/index.html";
+  try {
+    const inhalt = readFileSync(join(wurzel, "dist", pfad));
+    res.writeHead(200, { "Content-Type": TYPEN[extname(pfad)] || "application/octet-stream", "Content-Security-Policy": CSP });
+    res.end(inhalt);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const ADRESSE = `http://127.0.0.1:${server.address().port}`;
+
+const bilder = process.env.BILDER;
+if (bilder) mkdirSync(bilder, { recursive: true });
+const fehler = [];
+const browser = await chromium.launch();
+
+async function seite(breite, farbe, optionen = {}) {
+  const context = await browser.newContext({ viewport: { width: breite, height: breite > 800 ? 800 : 740 }, colorScheme: farbe, permissions: ["clipboard-read", "clipboard-write"], ...optionen });
+  const page = await context.newPage();
+  page.on("console", (m) => { if (["error", "warning"].includes(m.type())) fehler.push(`${breite} ${farbe}: ${m.text()}`); });
+  page.on("pageerror", (e) => fehler.push(`${breite} ${farbe}: ${e.message}`));
+  page.on("dialog", (d) => { fehler.push(`unerwarteter Dialog: ${d.message()}`); d.dismiss(); });
+  return { context, page };
+}
+const nichtQuer = async (page, wo) => {
+  const zuBreit = await page.evaluate(() =>
+    [document.documentElement, ...document.querySelectorAll("dialog[open]")].some((e) => e.scrollWidth > e.clientWidth));
+  assert.ok(!zuBreit, `waagerechtes Scrollen: ${wo}`);
+};
+const foto = async (page, name, breite, farbe) => {
+  if (!bilder || !((breite === 390 && farbe === "light") || (breite === 1280 && farbe === "dark"))) return;
+  await page.evaluate(() => { const m = document.getElementById("meldung"); if (m) m.hidden = true; });
+  await page.screenshot({ path: join(bilder, `${name}-${breite}-${farbe}.png`) });
+};
+const antwort = (titel, extra = {}) => "Gern!\n```json\n" + JSON.stringify({
+  titel, portionen: 4, zutaten: [{ name: "Weizenmehl", menge: 1800, einheit: "g" }],
+  schritte: [{ titel: "Warten", anweisung: "Kurz warten.", dauer_sekunden: 2 }, { titel: "Ruhen", anweisung: "Ruhen lassen.", dauer_sekunden: 600 }],
+  ...extra,
+}) + "\n```";
+
+try {
+  for (const [breite, farbe] of [[320, "light"], [320, "dark"], [390, "light"], [390, "dark"], [1280, "light"], [1280, "dark"]]) {
+    const { context, page } = await seite(breite, farbe);
+    await page.goto(ADRESSE);
+    assert.ok(await page.isVisible("#geraet-wahl"));
+    assert.ok(await page.isHidden("#start"));
+    await nichtQuer(page, "Start leer");
+    await foto(page, "1-start-leer", breite, farbe);
+    await page.click('[data-geraet="maschine"]');
+    assert.equal(await page.inputValue("#temp-max"), "120");
+    await nichtQuer(page, "Maschinenfelder");
+    await page.click('[data-geraet="mcsmart"]');
+    assert.equal(await page.textContent("#geraet-name"), "Monsieur Cuisine Smart");
+    await page.click(".arten label:has-text('Das ist noch da')");
+    assert.equal(await page.textContent("#eingabe-label"), "Was ist noch da?");
+    await nichtQuer(page, "Start");
+    await foto(page, "2-start-auswahl", breite, farbe);
+    // Tippziele: sichtbare Knöpfe mindestens 48 px hoch
+    const klein = await page.$$eval("button, a.btn, footer a, summary", (els) =>
+      els.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 47.5).map((e) => e.textContent.trim()));
+    assert.deepEqual(klein, []);
+    await page.click("#btn-beispiel");
+    assert.equal(await page.textContent("#anzahl"), "0"); // Ansehen speichert nicht
+    await nichtQuer(page, "Rezept");
+    await foto(page, "3-rezept", breite, farbe);
+    await page.click("#btn-teilen");
+    await page.waitForSelector("#qr");
+    await nichtQuer(page, "Teilen");
+    await foto(page, "5-teilen", breite, farbe);
+    await page.keyboard.press("Escape");
+    await page.click("#btn-kochen");
+    await page.click("#btn-weiter");
+    await page.click("#btn-timer");
+    await nichtQuer(page, "Kochmodus");
+    await foto(page, "4-kochmodus", breite, farbe);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "btn-kochen");
+    await page.click("#btn-uebertragen");
+    await nichtQuer(page, "Übertragen");
+    for (const unter of ["erweiterung.html", "datenschutz.html"]) {
+      await page.goto(`${ADRESSE}/${unter}`);
+      await nichtQuer(page, unter);
+      if (unter === "erweiterung.html") await foto(page, "6-erweiterung", breite, farbe);
+    }
+    await context.close();
+  }
+
+  // Abläufe
+  const { context, page } = await seite(390, "light", { acceptDownloads: true });
+  // Alter Bestand ohne `geraet`, dazu ein defekter Eintrag, der nie gelöscht werden darf
+  await page.goto(`${ADRESSE}/datenschutz.html`);
+  await page.evaluate(() => localStorage.setItem("cooki_rezepte_v1", JSON.stringify([
+    { id: 1, quelle: "Importiert", rezept: { titel: "Altes Rezept", zutaten: [{ name: "Ei", menge: 1, einheit: "" }], schritte: [{ anweisung: "Kochen" }] } },
+    { id: 2, quelle: "kaputt", rezept: { titel: "x" } },
+  ])));
+  await page.goto(ADRESSE);
+  assert.equal(await page.textContent("#anzahl"), "1");
+  await page.click('[data-geraet="mcsmart"]');
+
+  // Auftrag kopieren: ohne Eingabe Hinweis, mit Eingabe in der Zwischenablage
+  await page.click("#btn-nur-kopieren");
+  assert.match(await page.textContent("#status"), /Schreib zuerst/);
+  await page.fill("#eingabe", "Gnocchi");
+  await page.fill("#ohne", "Nüsse");
+  await page.click("#btn-nur-kopieren");
+  await page.waitForFunction(() => document.getElementById("status").textContent.includes("kopiert"));
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Nüsse/);
+
+  // Antwort über die Zwischenablage, bösartiger Titel bleibt Text
+  const boese = "<img src=x onerror=alert(1)>";
+  await page.evaluate((t) => navigator.clipboard.writeText(t), antwort(boese));
+  await page.click("#btn-einfuegen");
+  await page.waitForSelector("#rezept:not([hidden])");
+  assert.equal(await page.textContent("#r-titel"), boese);
+  assert.equal(await page.locator("main img").count(), 0);
+  await page.reload();
+  assert.equal(await page.textContent("#anzahl"), "2");
+  assert.equal(await page.inputValue("#ohne"), "Nüsse");
+  assert.equal(await page.textContent("#geraet-name"), "Monsieur Cuisine Smart");
+
+  // Teilen-Link in frischem Kontext
+  await page.click("#btn-meine");
+  await page.click("#meine-liste li >> nth=0 >> text=Öffnen");
+  await page.click("#btn-teilen");
+  await page.click("#btn-link");
+  await page.waitForFunction(() => document.getElementById("teilen-status").textContent);
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(link, /\/#r=/);
+  await page.keyboard.press("Escape");
+  const gast = await seite(390, "dark");
+  await gast.page.goto(link);
+  await gast.page.waitForSelector("#rezept:not([hidden])");
+  assert.equal(await gast.page.textContent("#r-titel"), boese);
+  assert.equal(await gast.page.textContent("#r-quelle"), "Mit dir geteilt");
+  assert.equal(await gast.page.textContent("#anzahl"), "0");
+  await gast.page.click("#btn-speichern");
+  assert.equal(await gast.page.textContent("#anzahl"), "1");
+  assert.equal(new URL(gast.page.url()).hash, "");
+  await gast.page.evaluate(() => (location.hash = "r=kaputt"));
+  await gast.page.waitForFunction(() => document.getElementById("status").textContent.includes("beschädigt"));
+  await gast.context.close();
+
+  // Umrechnen mit Füllmengen-Warnung
+  for (let i = 0; i < 4; i++) await page.click("#um-plus");
+  await page.click("#btn-umrechnen");
+  assert.match(await page.textContent("#r-titel"), /\(für 8\)/);
+  assert.match(await page.textContent("#r-zutaten"), /3600 g/);
+  assert.match(await page.textContent("#status"), /3-Liter/);
+  assert.equal(await page.textContent("#anzahl"), "3");
+
+  // Kochmodus: Timer läuft beim Blättern weiter und meldet sich
+  await page.click("#btn-kochen");
+  await page.click("#btn-timer");
+  await page.click("#btn-weiter");
+  assert.match(await page.textContent("#timer-leiste"), /Schritt 1: /);
+  await page.waitForFunction(() => document.getElementById("koch-status").textContent.includes("Schritt 1 ist fertig"), null, { timeout: 5000 });
+  await page.click("#btn-koch-zu");
+
+  // Löschen und Rückgängig
+  await page.click("#btn-meine");
+  await page.click("#meine-liste li >> nth=0 >> text=Löschen");
+  assert.equal(await page.textContent("#anzahl"), "2");
+  await page.click("#status-aktion");
+  assert.equal(await page.textContent("#anzahl"), "3");
+  await page.fill("#suche", "altes");
+  assert.equal(await page.locator("#meine-liste li").count(), 1);
+  await page.fill("#suche", "");
+  await nichtQuer(page, "Meine Rezepte");
+
+  // Sichern und Sicherung laden
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#btn-sichern")]);
+  assert.match(download.suggestedFilename(), /^cooki-rezepte-\d{4}-\d\d-\d\d\.json$/);
+  const sicherung = JSON.parse(readFileSync(await download.path(), "utf8"));
+  assert.equal(sicherung.rezepte.length, 4); // auch der defekte bleibt erhalten
+  sicherung.rezepte.push({ rezept: { titel: "Neu aus Datei", zutaten: [{ name: "Salz" }], schritte: [{ anweisung: "Salzen" }] } });
+  const datei = join(mkdtempSync(join(tmpdir(), "cooki-")), "s.json");
+  writeFileSync(datei, JSON.stringify(sicherung));
+  await page.setInputFiles("#datei-sicherung", datei);
+  await page.waitForFunction(() => document.getElementById("status").textContent.startsWith("Geladen"));
+  assert.equal(await page.textContent("#status"), "Geladen: 1 neu, 3 schon vorhanden, 1 defekt.");
+
+  // Herd: Beispiel ohne Maschine, keine Übertragung; Druckansicht nur mit Rezept
+  await page.click("#btn-meine-zu");
+  await page.click("#btn-geraet");
+  await page.click('[data-geraet="herd"]');
+  await page.click("#btn-beispiel");
+  assert.ok(await page.isHidden("#btn-uebertragen"));
+  assert.ok(await page.isHidden("#bild-box"));
+  assert.match(await page.textContent("#r-meta"), /Herd/);
+  await page.emulateMedia({ media: "print" });
+  assert.ok(await page.isHidden("#btn-kochen"));
+  assert.ok(await page.isHidden("#start"));
+  assert.ok(await page.isVisible("#r-titel"));
+  await page.emulateMedia({ media: "screen" });
+
+  // Eigener Schlüssel: Anfrage abgefangen, Textblock hinter einem anderen Block wird gefunden
+  let anfrage;
+  await context.route("https://api.anthropic.com/**", (route) => {
+    anfrage = route.request().postDataJSON();
+    route.fulfill({ json: { content: [{ type: "thinking", thinking: "" }, { type: "text", text: antwort("Direkt-Rezept", { geraet: "herd" }) }] }, headers: { "access-control-allow-origin": "*" } });
+  });
+  await page.click("summary");
+  await page.selectOption("#byok-anbieter", "anthropic");
+  await page.fill("#byok-key", "erfunden");
+  await page.click("#byok-form button[type=submit]");
+  await page.fill("#eingabe", "Suppe");
+  await page.click("#btn-byok-los");
+  await page.waitForFunction(() => document.getElementById("r-titel").textContent === "Direkt-Rezept");
+  assert.equal(anfrage.model, "claude-haiku-5-5");
+  assert.equal(anfrage.max_tokens, 8192);
+  assert.ok(!("temperature" in anfrage));
+
+  // Offline nach dem ersten Laden (Server aus, Netz aus)
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await context.setOffline(true);
+  server.close();
+  server.closeAllConnections();
+  await page.reload();
+  await page.click("#btn-beispiel");
+  assert.equal(await page.textContent("#r-titel"), "Cremige Tomaten-Gnocchi");
+  await context.close();
+
+  assert.deepEqual(fehler, []);
+  console.log("Oberflächentest grün");
+} finally {
+  await browser.close();
+  server.closeAllConnections();
+  server.close();
+}

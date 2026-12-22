@@ -1,0 +1,10 @@
+# Änderungen
+
+## [Unveröffentlicht]
+
+### Hinzugefügt
+- CooKI ist für alle da: Monsieur Cuisine Smart, andere Küchenmaschinen oder Herd und Backofen.
+- Rezepte aus Resten, aus vorhandenen Rezepten oder vom Foto, mit Feld für Allergien und Abneigungen.
+- Teilen per Link und QR-Code, Sicherung als Datei, Umrechnen auf jede Portionszahl.
+- Am Smartphone als App installierbar und offline nutzbar, Kochmodus lässt den Bildschirm an.
+- Ausfüllhilfe für monsieur-cuisine.com auch am Handy (Lesezeichen).

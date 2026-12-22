@@ -1,0 +1,259 @@
+/* CooKI – an Material 3 Expressive angelehnt: große Rundungen, klare Knopf-Rangfolge, federnde Bewegung. */
+:root {
+  color-scheme: light dark;
+  --bg: #fff8f5;
+  --karte: #ffffff;
+  --flaeche: #fbe9e0;
+  --rand: #8a7269;
+  --linie: #ecd9d0;
+  --text: #221a16;
+  --leise: #594a43;
+  --link: #9c3900;
+  --akzent: #ff6b2c;
+  --auf-akzent: #1f0d05; /* weiße Schrift auf dem Orange wäre nicht lesbar genug */
+  --fehler-bg: #8c1d18;
+  --fehler-text: #ffffff;
+  --feder: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1419;
+    --karte: #182028;
+    --flaeche: #263442;
+    --rand: #7d93a6;
+    --linie: #2c3b49;
+    --text: #f3f6f8;
+    --leise: #b4c1cd;
+    --link: #ffa77f;
+    --fehler-bg: #ffb4ab;
+    --fehler-text: #4a0002;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; }
+h1 { font-size: clamp(1.5rem, 6vw, 2.1rem); }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0 0 12px; }
+.klein { color: var(--leise); font-size: 0.92rem; }
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.kopf, main, footer {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+}
+.kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: calc(8px + env(safe-area-inset-top)); }
+.marke { display: flex; align-items: center; gap: 10px; min-height: 48px; color: var(--text); text-decoration: none; font-size: 1.3rem; }
+.marke img { border-radius: 12px; }
+
+main, #start, #rezept { display: flex; flex-direction: column; gap: 16px; }
+main > *, #start > * { min-width: 0; margin: 0; }
+.karte { background: var(--karte); border: 1px solid var(--linie); border-radius: 28px; padding: 20px 16px; scroll-margin-top: 8px; }
+footer { text-align: center; padding-top: 24px; padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+footer a { display: inline-flex; align-items: center; min-height: 48px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.25s var(--feder), border-radius 0.25s var(--feder);
+}
+.btn:hover { border-color: var(--rand); }
+.btn:active { transform: scale(0.96); border-radius: 16px; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.haupt { background: var(--akzent); color: var(--auf-akzent); font-size: 1.1rem; min-height: 56px; }
+.leise { background: transparent; border-color: var(--rand); }
+.breit { width: 100%; margin-bottom: 12px; }
+.rund { padding: 0; width: 48px; font-size: 1.4rem; flex: none; }
+.zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.zwischen { justify-content: space-between; margin-bottom: 12px; }
+.zwischen h2 { margin: 0; }
+
+label, legend { display: block; font-weight: 600; margin-bottom: 4px; }
+fieldset { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
+input:not([type="radio"], [type="checkbox"], [type="file"]), textarea, select {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--rand);
+  border-radius: 16px;
+  background: var(--karte);
+  color: var(--text);
+  font: inherit;
+  font-size: max(1rem, 16px); /* darunter zoomt iOS beim Antippen */
+}
+textarea { resize: vertical; }
+input::placeholder, textarea::placeholder { color: var(--leise); }
+
+.geraete { display: grid; gap: 12px; margin-bottom: 12px; }
+.geraet {
+  display: grid;
+  gap: 4px;
+  min-height: 80px;
+  padding: 16px 20px;
+  text-align: left;
+  border: 2px solid var(--linie);
+  border-radius: 24px;
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.25s var(--feder);
+}
+.geraet:hover { border-color: var(--akzent); }
+.geraet:active { transform: scale(0.98); }
+.geraet strong { font-size: 1.15rem; }
+.geraet span { color: var(--leise); }
+
+/* Auswahl als echte Radio- und Ankreuzfelder, nur anders gezeichnet */
+.arten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.arten label, .chips label { position: relative; display: flex; margin: 0; }
+.arten input, .chips input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+.arten span, .chips span {
+  pointer-events: none;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 8px 16px;
+  border: 2px solid var(--linie);
+  border-radius: 999px;
+  text-align: center;
+}
+.arten span { border-radius: 18px; overflow-wrap: normal; }
+.arten input:checked + span, .chips input:checked + span { background: var(--akzent); border-color: var(--akzent); color: var(--auf-akzent); border-radius: 14px; }
+.arten input:focus-visible + span, .chips input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
+
+.zaehler { margin-bottom: 16px; }
+.zaehler > span { font-weight: 600; margin-right: 4px; }
+.zaehler output { min-width: 2ch; text-align: center; font-size: 1.3rem; font-weight: 700; }
+
+.nummer { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--flaeche); font-size: 1rem; }
+.kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hinweis { background: var(--flaeche); border-radius: 20px; padding: 14px 16px; margin-bottom: 12px; }
+.hinweis .btn { background: var(--karte); }
+
+.marke-klein { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--flaeche); font-size: 0.85rem; font-weight: 700; }
+.marke-klein:empty { display: none; }
+#r-titel { font-size: clamp(1.5rem, 6vw, 2rem); }
+.nicht-drucken > .zeile { margin-bottom: 8px; }
+.zutaten { list-style: none; padding: 0; margin: 0 0 16px; }
+.zutaten label { display: flex; align-items: center; gap: 14px; min-height: 48px; margin: 0; font-weight: 400; border-bottom: 1px solid var(--linie); cursor: pointer; }
+.zutaten input { width: 24px; height: 24px; flex: none; accent-color: var(--akzent); }
+.zutaten input:checked + span { text-decoration: line-through; color: var(--leise); }
+.schritte { padding-left: 1.4em; margin: 0 0 16px; }
+.schritte li { margin-bottom: 16px; }
+.schritte p { margin: 4px 0; }
+.angaben { color: var(--link); font-weight: 700; }
+.angaben:empty { display: none; }
+canvas { display: block; max-width: 100%; height: auto; }
+#bild-canvas { width: 100%; border-radius: 20px; margin-bottom: 12px; }
+
+summary { min-height: 48px; padding-top: 12px; font-weight: 600; cursor: pointer; }
+#byok-form { margin: 0 0 12px; }
+
+.liste { list-style: none; padding: 0; }
+.liste li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--linie); }
+.liste li > div { flex: 1 1 100%; display: grid; }
+
+.meldung {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  width: min(680px, calc(100% - 24px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 10px 10px 18px;
+  border-radius: 20px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+.meldung p { flex: 1 1 160px; margin: 0; }
+.meldung .btn { background: var(--karte); color: var(--text); }
+.meldung.fehler { background: var(--fehler-bg); color: var(--fehler-text); }
+
+dialog {
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 20px 16px;
+  border: 1px solid var(--linie);
+  border-radius: 28px;
+  background: var(--karte);
+  color: var(--text);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+#qr { width: 100%; max-width: 320px; margin: 0 auto 12px; }
+#koch {
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: calc(12px + env(safe-area-inset-top)) max(16px, calc(50% - 380px)) 0;
+}
+#koch[open] { display: flex; flex-direction: column; }
+#koch > * { flex-shrink: 0; }
+#koch h2 { font-size: clamp(1.6rem, 7vw, 2.4rem); margin-top: 12px; }
+#koch .angaben { font-size: 1.3rem; }
+#koch-anweisung { font-size: clamp(1.35rem, 5.5vw, 1.9rem); }
+.timer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 14px; border-radius: 24px; background: var(--flaeche); }
+.timer .btn { background: var(--karte); }
+#timer-zeit { flex: 1 1 100%; text-align: center; font-size: 3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.koch-nav { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-top: auto; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); position: sticky; bottom: 0; background: var(--karte); }
+
+/* Unterseiten (Datenschutz, Erweiterung) */
+.text-seite ol, .text-seite ul { padding-left: 1.4em; }
+.text-seite li { margin-bottom: 8px; }
+.text-seite textarea { font-family: ui-monospace, monospace; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  :root { --bg: #fff; --karte: #fff; --flaeche: #fff; --linie: #ccc; --text: #000; --leise: #000; --link: #000; }
+  .kopf, footer, main > :not(#rezept), .nicht-drucken, .meldung, dialog, .zutaten input, .marke-klein { display: none !important; }
+  main { max-width: none; padding: 0; }
+  #rezept { display: block; }
+  .karte { border: 0; padding: 0; margin-bottom: 16px; }
+  .schritte li { break-inside: avoid; }
+}

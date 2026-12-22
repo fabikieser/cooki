@@ -1,0 +1,15 @@
+# Beispiel für eine eigene Instanz. Wichtig ist die Content-Security-Policy: Sie erlaubt nur eigene Skripte und
+# Verbindungen zu den drei KI-Anbietern (für Nutzer mit eigenem Schlüssel).
+cooki.example.org {
+	root * /var/www/cooki
+	encode zstd gzip
+	file_server
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Cache-Control "no-cache"
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	}
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Rezepte an den Monsieur Cuisine übertragen – CooKI</title>
+  <meta name="description" content="So richtest du die CooKI-Ausfüllhilfe auf Android, iPhone, iPad oder Computer ein." />
+  <link rel="canonical" href="https://cooki.kieserit.io/erweiterung.html" />
+  <meta name="theme-color" content="#fff8f5" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="/static/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="kopf">
+    <a class="marke" href="/"><img src="/static/cooki-logo-512.jpg" alt="" width="40" height="40" /><strong>CooKI</strong></a>
+    <a class="btn" href="/">Zurück</a>
+  </header>
+  <main class="text-seite">
+    <section class="karte">
+      <h1>Rezepte an den Monsieur Cuisine übertragen</h1>
+      <p>Einmal einrichten, danach füllt CooKI das Formular bei Monsieur Cuisine für dich aus. Wähle dein Gerät:</p>
+      <nav class="zeile" aria-label="Dein Gerät">
+        <a class="btn" href="#android">Android</a>
+        <a class="btn" href="#iphone">iPhone / iPad</a>
+        <a class="btn" href="#computer">Computer</a>
+      </nav>
+    </section>
+
+    <section class="karte">
+      <h2>Der Lesezeichen-Code</h2>
+      <p>Am Handy geht es mit einem Lesezeichen, weil Chrome am Handy keine Erweiterungen kann.</p>
+      <textarea id="code" rows="5" readonly spellcheck="false" aria-label="Lesezeichen-Code">javascript:(()=>{const s=document.createElement('script');s.src='https://cooki.kieserit.io/ausfuellen.js?'+Date.now();document.body.append(s)})()</textarea>
+      <button type="button" id="btn-code" class="btn haupt breit">Code kopieren</button>
+      <p id="code-status" role="status"></p>
+    </section>
+
+    <section class="karte" id="android">
+      <h2>Android (Chrome)</h2>
+      <ol>
+        <li>Oben den Code kopieren.</li>
+        <li>Diese Seite mit dem Stern als Lesezeichen speichern.</li>
+        <li>Das Lesezeichen bearbeiten: Als Name „CooKI“ eintragen, bei URL alles löschen und den Code einfügen.</li>
+      </ol>
+      <h3>Benutzen</h3>
+      <p>Auf monsieur-cuisine.com beim Rezept oben in die Adresszeile „CooKI“ tippen und das Lesezeichen mit dem Stern antippen. Nicht über das Lesezeichen-Menü, das öffnet einen neuen Tab.</p>
+    </section>
+
+    <section class="karte" id="iphone">
+      <h2>iPhone / iPad (Safari)</h2>
+      <ol>
+        <li>Oben den Code kopieren.</li>
+        <li>Auf „Teilen“ und dann „Lesezeichen hinzufügen“ tippen, Name „CooKI“.</li>
+        <li>Die Lesezeichen öffnen, auf „Bearbeiten“ tippen, „CooKI“ wählen und die Adresse durch den Code ersetzen.</li>
+      </ol>
+      <h3>Benutzen</h3>
+      <p>Auf monsieur-cuisine.com über das Lesezeichen-Symbol „CooKI“ antippen.</p>
+    </section>
+
+    <section class="karte" id="computer">
+      <h2>Computer (Chrome / Edge)</h2>
+      <ol>
+        <li><a href="/cooki-erweiterung.zip" download>Erweiterung als Zip herunterladen</a> und entpacken.</li>
+        <li>In die Adresszeile <code>chrome://extensions</code> eingeben (bei Edge <code>edge://extensions</code>).</li>
+        <li>Den Entwicklermodus einschalten.</li>
+        <li>„Entpackte Erweiterung laden“ wählen und den entpackten Ordner auswählen.</li>
+      </ol>
+      <p>Kürzer: Auch am Computer geht das Lesezeichen.</p>
+    </section>
+
+    <section class="karte">
+      <h2>So füllst du aus</h2>
+      <ol>
+        <li>In CooKI beim Rezept auf „An Monsieur Cuisine übertragen“ tippen.</li>
+        <li>Bei Monsieur Cuisine anmelden und „Rezept erstellen“ öffnen.</li>
+        <li>Die CooKI-Leiste starten (Lesezeichen oder Erweiterung).</li>
+        <li>Auf jeder Seite „Ausfüllen“ und dann „Weiter“ wählen. </li>
+        <li>Ein Bild fügst du selbst hinzu: In CooKI beim Rezept unter „Rezeptbild für dein Gerät“ speichern und bei Monsieur Cuisine hochladen.</li>
+        <li>Alles prüfen und als privates Rezept speichern.</li>
+      </ol>
+      <p class="klein">Ändert Lidl die Seite, kann das Ausfüllen vorübergehend ausfallen.</p>
+    </section>
+  </main>
+  <footer>
+    <nav aria-label="Rechtliches">
+      <a href="/">Zur App</a>
+      <a href="/datenschutz.html">Datenschutz</a>
+      <a href="https://kieserit.io/impressum/">Impressum</a>
+      <a href="https://github.com/fabikieser/cooki">Quellcode</a>
+    </nav>
+    <p class="klein">CooKI ist ein unabhängiges Projekt, keine App von Lidl oder SilverCrest. Monsieur Cuisine ist eine Marke der jeweiligen Inhaber.</p>
+  </footer>
+  <script type="module" src="/static/erweiterung.js"></script>
+</body>
+</html>

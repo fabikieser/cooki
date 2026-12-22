@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>CooKI – Rezepte mit KI, kostenlos und ohne Werbung</title>
+  <meta name="description" content="CooKI schreibt mit deiner KI Rezepte für Monsieur Cuisine, andere Küchenmaschinen oder Herd und Backofen. Kostenlos, ohne Werbung, ohne Konto." />
+  <link rel="canonical" href="https://cooki.kieserit.io/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="CooKI – Rezepte mit KI" />
+  <meta property="og:description" content="Ein Weihnachtsgeschenk von KIeserIT für alle Mamas, Papas und alle, die kochen." />
+  <meta property="og:image" content="https://cooki.kieserit.io/static/cooki-logo.jpg" />
+  <meta property="og:url" content="https://cooki.kieserit.io/" />
+  <meta name="theme-color" content="#fff8f5" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="/static/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+  <link rel="manifest" href="/static/manifest.webmanifest" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="kopf">
+    <a class="marke" href="/">
+      <img src="/static/cooki-logo-512.jpg" alt="" width="40" height="40" />
+      <strong>CooKI</strong>
+    </a>
+    <button type="button" id="btn-meine" class="btn" aria-expanded="false" aria-controls="meine">Meine Rezepte (<span id="anzahl">0</span>)</button>
+  </header>
+
+  <main>
+    <noscript><p class="karte">CooKI braucht JavaScript. Bitte schalte es in deinem Browser ein.</p></noscript>
+
+    <section id="meine" class="karte" aria-labelledby="meine-titel" hidden>
+      <div class="zeile zwischen">
+        <h2 id="meine-titel">Meine Rezepte</h2>
+        <button type="button" id="btn-meine-zu" class="btn leise">Schließen</button>
+      </div>
+      <label for="suche">Suche nach Namen</label>
+      <input type="search" id="suche" autocomplete="off" />
+      <ul id="meine-liste" class="liste"></ul>
+      <p class="klein">Deine Rezepte liegen nur in diesem Browser. Sichere sie ab und zu als Datei.</p>
+      <div class="zeile">
+        <button type="button" id="btn-sichern" class="btn">Alle sichern</button>
+        <button type="button" id="btn-laden" class="btn">Sicherung laden</button>
+        <input type="file" id="datei-sicherung" accept="application/json,.json" hidden />
+      </div>
+    </section>
+
+    <section id="geraet-wahl" class="karte" aria-labelledby="geraet-titel" hidden>
+      <p>Sag, worauf du Lust hast oder was noch im Kühlschrank liegt. Deine KI schreibt das Rezept, CooKI führt dich beim Kochen. Kostenlos, ohne Konto und ohne Werbung.</p>
+      <p class="klein">Ein Weihnachtsgeschenk von KIeserIT für alle Mamas, Papas und alle, die kochen.</p>
+      <h1 id="geraet-titel">Womit kochst du?</h1>
+      <div class="geraete">
+        <button type="button" class="geraet" data-geraet="mcsmart"><strong>Monsieur Cuisine Smart</strong><span>Mit Waage und Kochprogrammen</span></button>
+        <button type="button" class="geraet" data-geraet="maschine"><strong>Andere Küchenmaschine</strong><span>Mit Kochfunktion und Waage</span></button>
+        <button type="button" class="geraet" data-geraet="herd"><strong>Herd &amp; Backofen</strong><span>Topf, Pfanne, Ofen</span></button>
+      </div>
+      <form id="maschine-felder" hidden>
+        <label for="temp-max">Höchste Temperatur deiner Maschine (°C)</label>
+        <input type="number" id="temp-max" min="37" max="160" step="1" value="120" required />
+        <label for="liter">Behältergröße (Liter)</label>
+        <input type="number" id="liter" min="0.5" max="10" step="0.1" value="2" required />
+        <button type="submit" class="btn haupt breit">Weiter</button>
+      </form>
+    </section>
+
+    <p id="geraet-zeile" class="klein" hidden>Du kochst mit: <strong id="geraet-name"></strong> <button type="button" id="btn-geraet" class="btn leise">Ändern</button></p>
+
+    <div id="start" hidden>
+      <form id="wunsch-form" class="karte">
+        <h1>Was möchtest du kochen?</h1>
+        <fieldset class="arten">
+          <legend class="nur-vorlesen">Wie soll das Rezept entstehen?</legend>
+          <label><input type="radio" name="art" value="wunsch" checked /><span>Ich habe Lust auf …</span></label>
+          <label><input type="radio" name="art" value="reste" /><span>Das ist noch da</span></label>
+          <label><input type="radio" name="art" value="text" /><span>Rezept umwandeln</span></label>
+          <label><input type="radio" name="art" value="foto" /><span>Foto vom Rezept</span></label>
+        </fieldset>
+        <p id="foto-hinweis" class="hinweis" hidden>Das Foto hängst du gleich im KI-Chat an (Büroklammer oder Plus). Hier kannst du noch etwas dazuschreiben, musst aber nicht.</p>
+        <label for="eingabe" id="eingabe-label">Dein Wunsch</label>
+        <textarea id="eingabe" rows="3" maxlength="20000"></textarea>
+
+        <fieldset class="chips">
+          <legend>Wünsche</legend>
+          <label><input type="checkbox" value="Schnell (max. 25 Min.)" /><span>Schnell</span></label>
+          <label><input type="checkbox" value="Familientauglich" /><span>Familie</span></label>
+          <label><input type="checkbox" value="Vegetarisch" /><span>Vegetarisch</span></label>
+          <label><input type="checkbox" value="Vegan" /><span>Vegan</span></label>
+          <label><input type="checkbox" value="Low Carb" /><span>Low Carb</span></label>
+        </fieldset>
+
+        <div class="zeile zaehler" role="group" aria-label="Portionen">
+          <span>Portionen</span>
+          <button type="button" class="btn rund" id="port-minus" aria-label="Eine Portion weniger">−</button>
+          <output id="portionen">4</output>
+          <button type="button" class="btn rund" id="port-plus" aria-label="Eine Portion mehr">+</button>
+        </div>
+
+        <label for="ohne">Das darf nicht rein (Allergie, mag keiner)</label>
+        <input type="text" id="ohne" maxlength="500" autocomplete="off" placeholder="z. B. Nüsse, Pilze" />
+        <p class="klein">KI kann sich irren. Prüfe bei Allergien jede Zutat selbst.</p>
+      </form>
+
+      <section class="karte" aria-labelledby="s1">
+        <h2 id="s1"><span class="nummer">1</span> Lass deine KI das Rezept schreiben</h2>
+        <p class="klein">Tippe auf deine KI. Der Auftrag wird kopiert, dort fügst du ihn ein und schickst ihn ab.</p>
+        <div class="kacheln">
+          <button type="button" class="btn" data-ki="gemini">Gemini</button>
+          <button type="button" class="btn" data-ki="chatgpt">ChatGPT</button>
+          <button type="button" class="btn" data-ki="claude">Claude</button>
+          <button type="button" class="btn leise" id="btn-nur-kopieren">Nur kopieren</button>
+        </div>
+      </section>
+
+      <section class="karte" aria-labelledby="s2">
+        <h2 id="s2"><span class="nummer">2</span> Antwort hier einfügen</h2>
+        <p class="klein">Kopiere die ganze Antwort der KI und komm hierher zurück.</p>
+        <button type="button" id="btn-einfuegen" class="btn haupt breit">Antwort einfügen</button>
+        <label for="antwort">Oder selbst ins Feld einfügen</label>
+        <textarea id="antwort" rows="3"></textarea>
+        <div class="zeile">
+          <button type="button" id="btn-uebernehmen" class="btn">Rezept übernehmen</button>
+          <button type="button" id="btn-beispiel" class="btn leise">Beispiel ansehen</button>
+        </div>
+      </section>
+    </div>
+
+    <article id="rezept" aria-labelledby="r-titel" hidden>
+      <div class="karte">
+        <p id="r-quelle" class="marke-klein"></p>
+        <h2 id="r-titel" tabindex="-1"></h2>
+        <p id="r-desc"></p>
+        <p id="r-meta" class="klein"></p>
+        <div class="nicht-drucken">
+          <button type="button" id="btn-speichern" class="btn breit" hidden>In meine Rezepte speichern</button>
+          <button type="button" id="btn-kochen" class="btn haupt breit">Jetzt kochen</button>
+          <div class="zeile">
+            <button type="button" id="btn-teilen" class="btn">Teilen</button>
+            <button type="button" id="btn-uebertragen" class="btn">An Monsieur Cuisine übertragen</button>
+            <button type="button" id="btn-text" class="btn">Als Text kopieren</button>
+            <button type="button" id="btn-drucken" class="btn">Drucken</button>
+          </div>
+          <div id="uebertragen-box" class="hinweis" hidden>
+            <h3>So bekommst du das Rezept aufs Gerät</h3>
+            <p><strong>Am Handy:</strong> mit dem CooKI-Lesezeichen.</p>
+            <p><strong>Am Computer:</strong> mit der Chrome-Erweiterung.</p>
+            <div class="zeile">
+              <a class="btn" href="https://www.monsieur-cuisine.com/de/create-recipe?devices=mc-smart" target="_blank" rel="noopener noreferrer">Monsieur Cuisine öffnen</a>
+              <a class="btn leise" href="/erweiterung.html">Einmal einrichten</a>
+            </div>
+            <p class="klein">Lass das Rezept dort auf privat. Veröffentliche nur Rezepte, die wirklich von dir sind.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="karte">
+        <h3>Zutaten</h3>
+        <ul id="r-zutaten" class="zutaten"></ul>
+        <div class="zeile zaehler nicht-drucken" role="group" aria-label="Portionen umrechnen">
+          <span>Portionen</span>
+          <button type="button" class="btn rund" id="um-minus" aria-label="Eine Portion weniger">−</button>
+          <output id="um-wert">4</output>
+          <button type="button" class="btn rund" id="um-plus" aria-label="Eine Portion mehr">+</button>
+          <button type="button" class="btn" id="btn-umrechnen">Umrechnen</button>
+        </div>
+      </div>
+
+      <div class="karte">
+        <h3>Zubereitung</h3>
+        <ol id="r-schritte" class="schritte"></ol>
+        <div id="r-tipps">
+          <h3>Tipps</h3>
+          <ul id="r-tipps-liste"></ul>
+        </div>
+        <p id="r-naehrwerte" class="klein"></p>
+      </div>
+
+      <div id="bild-box" class="karte nicht-drucken">
+        <h3>Rezeptbild für dein Gerät</h3>
+        <canvas id="bild-canvas" width="1560" height="945" role="img" aria-label="Rezeptbild mit kleinem CooKI-Logo unten links"></canvas>
+        <div class="zeile">
+          <button type="button" id="btn-foto" class="btn">Eigenes Foto wählen</button>
+          <button type="button" id="btn-bild" class="btn">Bild speichern</button>
+          <input type="file" id="datei-foto" accept="image/jpeg,image/png,image/webp" hidden />
+        </div>
+      </div>
+    </article>
+
+    <details class="karte" id="fortgeschritten">
+      <summary>Für Fortgeschrittene: eigener KI-Schlüssel</summary>
+      <p class="klein">Dein Schlüssel bleibt in diesem Browser. Deine Eingaben gehen direkt an den gewählten Anbieter (auch in die USA), die Kosten trägt dein eigenes Konto.</p>
+      <form id="byok-form">
+        <label for="byok-anbieter">Anbieter</label>
+        <select id="byok-anbieter">
+          <option value="gemini">Google Gemini</option>
+          <option value="openai">OpenAI (ChatGPT)</option>
+          <option value="anthropic">Anthropic (Claude)</option>
+        </select>
+        <label for="byok-modell">Modell</label>
+        <input type="text" id="byok-modell" autocomplete="off" spellcheck="false" maxlength="100" />
+        <label for="byok-key">API-Schlüssel</label>
+        <input type="password" id="byok-key" autocomplete="off" maxlength="300" />
+        <div class="zeile">
+          <button type="submit" class="btn">Im Browser speichern</button>
+          <button type="button" id="btn-byok-weg" class="btn leise">Schlüssel löschen</button>
+        </div>
+      </form>
+      <button type="button" id="btn-byok-los" class="btn haupt breit" hidden>Rezept direkt erstellen</button>
+      <p id="byok-foto" class="klein" hidden>Mit einem Foto geht das nur über den KI-Chat (Schritt 1).</p>
+    </details>
+  </main>
+
+  <footer>
+    <p><a href="https://kieserit.io/">Ein Weihnachtsgeschenk 2026 von KIeserIT</a></p>
+    <nav aria-label="Rechtliches">
+      <a href="/datenschutz.html">Datenschutz</a>
+      <a href="https://kieserit.io/impressum/">Impressum</a>
+      <a href="https://github.com/fabikieser/cooki">Quellcode</a>
+    </nav>
+    <p class="klein">CooKI ist ein unabhängiges Projekt, keine App von Lidl oder SilverCrest. Monsieur Cuisine ist eine Marke der jeweiligen Inhaber.</p>
+  </footer>
+
+  <div id="meldung" class="meldung" hidden>
+    <p id="status" role="status"></p>
+    <button type="button" id="status-aktion" class="btn" hidden></button>
+    <button type="button" id="status-zu" class="btn rund" aria-label="Meldung schließen">×</button>
+  </div>
+
+  <dialog id="koch" aria-labelledby="koch-titel">
+    <div class="zeile zwischen">
+      <span id="koch-fortschritt" class="marke-klein"></span>
+      <button type="button" id="btn-koch-zu" class="btn">Beenden</button>
+    </div>
+    <div id="timer-leiste" class="zeile"></div>
+    <h2 id="koch-titel"></h2>
+    <p id="koch-angaben" class="angaben"></p>
+    <p id="koch-anweisung"></p>
+    <div id="timer-box" class="timer" hidden>
+      <span id="timer-zeit" role="timer"></span>
+      <button type="button" id="btn-timer" class="btn"></button>
+      <button type="button" id="btn-timer-neu" class="btn leise">Zurücksetzen</button>
+    </div>
+    <p id="koch-status" role="status"></p>
+    <div class="koch-nav">
+      <button type="button" id="btn-zurueck" class="btn">Zurück</button>
+      <button type="button" id="btn-weiter" class="btn haupt">Weiter</button>
+    </div>
+  </dialog>
+
+  <dialog id="teilen" aria-labelledby="teilen-titel">
+    <h2 id="teilen-titel">Rezept teilen</h2>
+    <canvas id="qr" role="img" aria-label="QR-Code mit dem Link zum Rezept"></canvas>
+    <p id="qr-hinweis"></p>
+    <p id="teilen-status" role="status"></p>
+    <div class="zeile">
+      <button type="button" id="btn-senden" class="btn haupt">Senden</button>
+      <button type="button" id="btn-link" class="btn">Link kopieren</button>
+      <form method="dialog"><button class="btn leise">Schließen</button></form>
+    </div>
+  </dialog>
+
+  <dialog id="kopieren" aria-labelledby="kopieren-titel">
+    <h2 id="kopieren-titel">Bitte selbst kopieren</h2>
+    <p>Dein Browser hat das Kopieren nicht erlaubt. Markiere den Text und wähle „Kopieren“.</p>
+    <textarea id="kopier-text" rows="8" readonly aria-label="Text zum Kopieren"></textarea>
+    <form method="dialog"><button class="btn">Schließen</button></form>
+  </dialog>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

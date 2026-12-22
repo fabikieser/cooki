@@ -1,0 +1,16 @@
+{
+  "name": "cooki",
+  "version": "1.0.0",
+  "description": "Kostenlose Rezept-App: Die eigene KI schreibt das Rezept, CooKI prüft es und kocht mit.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "repository": "github:fabikieser/cooki",
+  "homepage": "https://cooki.kieserit.io/",
+  "scripts": {
+    "test": "node tests/test_cooki_core.mjs",
+    "test:browser": "node tests/test_oberflaeche.mjs && node tests/test_erweiterung.mjs",
+    "bauen": "./scripts/bauen.sh",
+    "start": "./scripts/bauen.sh && python3 -m http.server 8091 -d dist"
+  }
+}
