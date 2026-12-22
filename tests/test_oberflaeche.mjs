@@ -138,6 +138,19 @@ try {
   await page.waitForFunction(() => document.getElementById("status").textContent.includes("kopiert"));
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Nüsse/);
 
+  // KI-Knopf: erst erklären, dass kopiert ist, dann die KI öffnen
+  await page.evaluate(() => navigator.clipboard.writeText(""));
+  await page.click('[data-ki="gemini"]');
+  await page.waitForSelector("#weiter[open]");
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Gnocchi/);
+  assert.match(await page.innerText("#btn-ki-auf"), /Gemini öffnen/);
+  assert.equal(await page.isVisible("#weiter-foto"), false);
+  if (process.env.BILDER) await page.screenshot({ path: `${process.env.BILDER}/weiter.png` });
+  await page.evaluate(() => { window.open = (url) => { window.geoeffnet = url; }; });
+  await page.click("#btn-ki-auf");
+  assert.match(await page.evaluate(() => window.geoeffnet), /^https:\/\/gemini\.google\.com/);
+  assert.equal(await page.isVisible("#weiter"), false);
+
   // Unvollständig Eingefügtes bleibt stehen, erst „Rezept übernehmen“ meldet den Fehler
   await page.fill("#antwort", antwort("Suppe").slice(0, 80));
   assert.equal(await page.isVisible("#rezept"), false);

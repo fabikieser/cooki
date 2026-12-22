@@ -9,6 +9,7 @@ import qrcode from "./vendor/qrcode.mjs";
 const SPEICHER = { rezepte: "cooki_rezepte_v1", geraet: "cooki_geraet_v1", ohne: "cooki_ohne_v1", byok: "cooki_byok_v1" };
 // Vorgaben für Nutzer mit eigenem Schlüssel (im Formular änderbar) und die Chat-Seiten für alle anderen
 const MODELLE = { gemini: "gemini-3.5-flash-lite", openai: "gpt-5.4-nano", anthropic: "claude-haiku-5-5" };
+const KI_NAMEN = { gemini: "Gemini", chatgpt: "ChatGPT", claude: "Claude" };
 const KI_SEITEN = { gemini: "https://gemini.google.com/app", chatgpt: "https://chatgpt.com/", claude: "https://claude.ai/new" };
 // Beschriftung und Beispiel des Eingabefelds, je nach Art des Wunsches
 const EINGABE = {
@@ -217,11 +218,28 @@ document.querySelectorAll("[data-ki]").forEach((knopf) => {
     } catch (err) {
       return meldeFehler(err);
     }
-    kopiere(text, () => melde("Auftrag ist kopiert. Füge ihn bei deiner KI ein und schick ihn ab."));
-    // synchron im Klick, sonst greift der Popup-Blocker
-    window.open(KI_SEITEN[knopf.dataset.ki], "_blank", "noopener,noreferrer");
+    // Erst erklären, dann öffnen: Im neuen Tab sähe niemand mehr, dass der Auftrag kopiert ist
+    const weiter = () => zeigeWeiter(knopf.dataset.ki);
+    kopiere(text, weiter).then(() => {
+      if ($("kopieren").open) $("kopieren").addEventListener("close", weiter, { once: true });
+    });
   };
 });
+
+/** Sagt, was bei der KI zu tun ist, und öffnet sie von dort aus. */
+function zeigeWeiter(ki) {
+  $("weiter-ki").textContent = KI_NAMEN[ki];
+  $("btn-ki-auf").textContent = `${KI_NAMEN[ki]} öffnen`;
+  $("weiter-foto").hidden = art() !== "foto";
+  $("btn-ki-auf").onclick = () => {
+    // synchron im Klick, sonst greift der Popup-Blocker
+    window.open(KI_SEITEN[ki], "_blank", "noopener,noreferrer");
+    $("weiter").close();
+    // Wer zurückkommt, steht gleich beim nächsten Schritt
+    $("s2").scrollIntoView();
+  };
+  $("weiter").showModal();
+}
 $("btn-nur-kopieren").onclick = () => {
   try {
     kopiere(auftrag(), () => melde("Auftrag ist kopiert. Füge ihn bei deiner KI ein."));

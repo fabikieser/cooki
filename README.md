@@ -37,7 +37,7 @@ die mit dem Monsieur Cuisine, einer anderen Küchenmaschine oder einfach am Herd
 ## So benutzt du es
 
 1. [CooKI öffnen](https://cooki.kieserit.io/), Gerät wählen und schreiben, worauf du Lust hast.
-2. Auf deine KI tippen. CooKI kopiert den fertigen Auftrag, du fügst ihn im Chat ein.
+2. Auf „Rezept mit Gemini erstellen“ (oder ChatGPT, Claude) tippen. CooKI kopiert dabei den fertigen Auftrag, du fügst ihn im Chat ein und schickst ihn ab.
 3. Die Antwort der KI kopieren und in CooKI einfügen. Das Rezept wird geprüft und gespeichert.
 4. „Jetzt kochen“ antippen oder das Rezept an den Monsieur Cuisine übertragen.
 

@@ -69,7 +69,7 @@
 
     <div id="start" hidden>
       <form id="wunsch-form" class="karte">
-        <h1>Was möchtest du kochen?</h1>
+        <h1><span class="nummer">1</span> Was möchtest du kochen?</h1>
         <fieldset class="arten">
           <legend class="nur-vorlesen">Wie soll das Rezept entstehen?</legend>
           <label><input type="radio" name="art" value="wunsch" checked /><span>Ich habe Lust auf …</span></label>
@@ -103,18 +103,16 @@
       </form>
 
       <section class="karte" aria-labelledby="s1">
-        <h2 id="s1"><span class="nummer">1</span> Lass deine KI das Rezept schreiben</h2>
-        <p class="klein">Tippe auf deine KI. Der Auftrag wird kopiert, dort fügst du ihn ein und schickst ihn ab.</p>
-        <div class="kacheln">
-          <button type="button" class="btn" data-ki="gemini">Gemini</button>
-          <button type="button" class="btn" data-ki="chatgpt">ChatGPT</button>
-          <button type="button" class="btn" data-ki="claude">Claude</button>
-          <button type="button" class="btn leise" id="btn-nur-kopieren">Nur kopieren</button>
-        </div>
+        <h2 id="s1"><span class="nummer">2</span> Tippe auf deine KI</h2>
+        <p>CooKI schreibt dir den fertigen Auftrag und <strong>kopiert ihn beim Tippen</strong>. Bei der KI musst du ihn nur noch einfügen und abschicken.</p>
+        <button type="button" class="btn haupt breit" data-ki="gemini">Rezept mit Gemini erstellen</button>
+        <button type="button" class="btn haupt breit" data-ki="chatgpt">Rezept mit ChatGPT erstellen</button>
+        <button type="button" class="btn haupt breit" data-ki="claude">Rezept mit Claude erstellen</button>
+        <button type="button" class="btn leise breit" id="btn-nur-kopieren">Andere KI: nur Auftrag kopieren</button>
       </section>
 
       <section class="karte" aria-labelledby="s2">
-        <h2 id="s2"><span class="nummer">2</span> Antwort hier einfügen</h2>
+        <h2 id="s2"><span class="nummer">3</span> Antwort hier einfügen</h2>
         <p>Kopiere die ganze Antwort der KI und komm hierher zurück. <strong>Halte dann den Finger auf das Feld und wähle „Einfügen“.</strong> Dein Rezept erscheint von selbst.</p>
         <p class="klein">Am Computer: ins Feld klicken und Strg + V drücken, am Mac ⌘ + V. „Automatisch einfügen“ geht nur, wenn dein Browser es erlaubt.</p>
         <label for="antwort">Antwort der KI</label>
@@ -208,7 +206,7 @@
         </div>
       </form>
       <button type="button" id="btn-byok-los" class="btn haupt breit" hidden>Rezept direkt erstellen</button>
-      <p id="byok-foto" class="klein" hidden>Mit einem Foto geht das nur über den KI-Chat (Schritt 1).</p>
+      <p id="byok-foto" class="klein" hidden>Mit einem Foto geht das nur über den KI-Chat (Schritt 2).</p>
     </details>
 
     <section class="karte" aria-labelledby="danke-titel">
@@ -256,6 +254,19 @@
       <button type="button" id="btn-zurueck" class="btn">Zurück</button>
       <button type="button" id="btn-weiter" class="btn haupt">Weiter</button>
     </div>
+  </dialog>
+
+  <dialog id="weiter" aria-labelledby="weiter-titel">
+    <h2 id="weiter-titel">✓ Dein Auftrag ist kopiert</h2>
+    <p>So geht es bei <span id="weiter-ki"></span> weiter:</p>
+    <ol>
+      <li id="weiter-foto">Dein Foto anhängen (Büroklammer oder Plus).</li>
+      <li>Finger auf das Schreibfeld halten, <strong>„Einfügen“</strong> wählen und abschicken.</li>
+      <li>Warten, bis das Rezept fertig ist, und die <strong>ganze Antwort kopieren</strong>.</li>
+      <li>Hierher zu CooKI zurückkommen und die Antwort einfügen.</li>
+    </ol>
+    <button type="button" id="btn-ki-auf" class="btn haupt breit">KI öffnen</button>
+    <form method="dialog"><button class="btn leise breit">Abbrechen</button></form>
   </dialog>
 
   <dialog id="teilen" aria-labelledby="teilen-titel">

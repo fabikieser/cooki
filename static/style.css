@@ -160,7 +160,6 @@ input::placeholder, textarea::placeholder { color: var(--leise); }
 .zaehler output { min-width: 2ch; text-align: center; font-size: 1.3rem; font-weight: 700; }
 
 .nummer { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--flaeche); font-size: 1rem; }
-.kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .hinweis { background: var(--flaeche); border-radius: 20px; padding: 14px 16px; margin-bottom: 12px; }
 .hinweis .btn { background: var(--karte); }
 
