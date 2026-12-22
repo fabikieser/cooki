@@ -80,7 +80,7 @@ npm run test:browser     # Oberfläche und Ausfüllhilfe im Browser
 ### So hängt alles zusammen
 
 ```mermaid
-flowchart LR
+flowchart TD
   A[Wunsch] -->|buildPrompt| B["Chat bei Gemini,<br>ChatGPT oder Claude"]
   B -->|Antwort einfügen| C{validateRecipe}
   L[Geteilter Link] --> C
