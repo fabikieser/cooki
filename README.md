@@ -12,9 +12,9 @@ Kostenlos, ohne Konto, ohne Werbung.
 [![Tests](https://github.com/fabikieser/cooki/actions/workflows/tests.yml/badge.svg)](https://github.com/fabikieser/cooki/actions/workflows/tests.yml)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-ff6b2c.svg)](LICENSE)
 
-<img src="docs/bilder/start.jpg" alt="Startseite: Wunsch eingeben und KI auswählen" width="240">
-<img src="docs/bilder/rezept.jpg" alt="Fertiges Rezept mit Zutaten und Knöpfen" width="240">
-<img src="docs/bilder/kochmodus.jpg" alt="Kochmodus mit großer Schrift und Timer" width="240">
+<img src="docs/bilder/start.jpg" alt="Startseite: Wunsch eingeben und KI auswählen" width="31%">
+<img src="docs/bilder/rezept.jpg" alt="Fertiges Rezept mit Zutaten und Knöpfen" width="31%">
+<img src="docs/bilder/kochmodus.jpg" alt="Kochmodus mit großer Schrift und Timer" width="31%">
 
 </div>
 
