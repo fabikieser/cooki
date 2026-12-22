@@ -90,6 +90,7 @@ try {
       els.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 47.5).map((e) => e.textContent.trim()));
     assert.deepEqual(klein, []);
     assert.match(await page.getAttribute("#unterstuetzen", "href"), /^https:\/\/buy\.stripe\.com\//);
+    assert.match(await page.getAttribute("#bewerten", "href"), /^https:\/\/search\.google\.com\/local\/writereview/);
     await page.click("#btn-beispiel");
     assert.equal(await page.textContent("#anzahl"), "0"); // Ansehen speichert nicht
     await nichtQuer(page, "Rezept");

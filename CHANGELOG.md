@@ -2,6 +2,9 @@
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- Knopf „Bei Google bewerten“ unter dem Trinkgeld-Knopf.
+
 ## [1.3.0] – 2026-12-22
 
 ### Hinzugefügt
