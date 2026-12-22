@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.5.0] – 2026-12-23
+
 ### Hinzugefügt
 - Knopf „Automatisch einfügen“ als Zusatz zum Einfügen von Hand, mit Hinweis, falls der Browser ihn sperrt.
 
