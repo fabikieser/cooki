@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.3.0] – 2026-12-22
+
 ### Hinzugefügt
 - Knopf „Projekt unterstützen“ für ein freiwilliges Trinkgeld (Bezahlseite von Stripe, Betrag frei wählbar).
 
