@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.4.1] – 2026-12-23
+
 ### Geändert
 - Die Antwort der KI fügst du jetzt immer selbst ins Feld ein, das Rezept erscheint dann sofort. Der Knopf „Antwort einfügen“ ist weg, weil viele Browser ihn sperren.
 
