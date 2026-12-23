@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.8.1] – 2026-12-23
+
 ### Behoben
 - Der Lesezeichen-Code kommt jetzt ohne Leerzeichen aus. Manche Handys haben ihn vorher mit „URLs dürfen keine Leerzeichen enthalten“ abgelehnt.
 
