@@ -155,3 +155,13 @@ console.log("Teilen- und Sicherungs-Tests grün");
   assert.throws(() => compact({ temperatur_c: 131 }));
   console.log("Compact-Tests grün");
 }
+
+// Neuigkeiten für die Projektseite: aus dem CHANGELOG, ohne „Unveröffentlicht“
+{
+  const { neuigkeiten } = await import("../scripts/neuigkeiten.mjs");
+  assert.deepEqual(
+    neuigkeiten("# Ä\n\n## [Unveröffentlicht]\n\n### Behoben\n- offen\n\n## [1.2.0] – 2026-12-22\n\n### Hinzugefügt\n- Neues Gerät für alle (Beta), auch am Handy.\n- B\n\n### Behoben\n- C\n"),
+    [{ version: "1.2.0", datum: "2026-12-22", titel: "Neues Gerät für alle", punkte: ["Neues Gerät für alle (Beta), auch am Handy.", "B", "C"] }],
+  );
+  console.log("Neuigkeiten-Test grün");
+}

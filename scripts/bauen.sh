@@ -18,6 +18,8 @@ find dist -name .DS_Store -delete
 cp extension/content.js dist/ausfuellen.js
 (cd extension && zip -qrX ../dist/cooki-erweiterung.zip . -x README.md '*.DS_Store')
 
+node scripts/neuigkeiten.mjs > dist/neuigkeiten.json
+
 printf 'User-agent: *\nAllow: /\n' > dist/robots.txt
 cat > dist/llms.txt <<'TXT'
 # CooKI
