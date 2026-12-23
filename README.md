@@ -104,7 +104,7 @@ strenge Content-Security-Policy sichert das zusätzlich ab.
 | `tests/` | Tests für Kernlogik, Oberfläche und Ausfüllhilfe |
 | `scripts/`, `deploy/` | Bauen und Ausspielen, Beispiel für den Webserver Caddy |
 | `store/` | Texte für die Erweiterungs-Stores |
-| `video/` | Bühne und Skript für das Video zum Lesezeichen |
+| `video/` | Bühne und Skripte für die Videos zum Lesezeichen und zum [ganzen Ablauf](https://kieserit.io/projekte/cooki/#video) |
 
 ### Eigene Instanz
 

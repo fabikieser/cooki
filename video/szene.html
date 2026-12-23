@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- Bühne des Lesezeichen-Videos (1080 × 1920). render.mjs ruft window.zeichne(sekunde) je Bild auf.
-     CooKI-Ansichten sind echte Bildschirmfotos, Chrome und das Rezeptformular sind vereinfacht nachgezeichnet. -->
+<!-- Bühne der Videos zum Lesezeichen und zum ganzen Ablauf (1080 × 1920). render.mjs ruft window.zeichne(sekunde) je Bild auf.
+     CooKI-Ansichten sind echte Bildschirmfotos, Chrome, KI-Chat und das Rezeptformular sind vereinfacht nachgezeichnet. -->
 <html lang="de"><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}
 body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:-apple-system,"Helvetica Neue",sans-serif;color:#fff7f1;background:radial-gradient(ellipse at 80% 70%,rgba(255,107,44,.4),transparent 60%),#0f1419}
@@ -20,11 +20,12 @@ h1{font-size:66px;line-height:1.12;margin-top:22px;letter-spacing:-.02em}
 .knopf{border-radius:12px;min-height:48px;padding:0 16px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
 .feld{border:1.5px solid #8b8f96;border-radius:8px;padding:11px 12px;min-height:46px;font-size:15px;margin-top:6px;overflow-wrap:anywhere;line-height:1.35}
 .name{font-size:13px;color:#5d6066;margin-top:14px}
-.finger{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,107,44,.42);border:4px solid #ff6b2c;z-index:9}
+.finger{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,107,44,.42);border:4px solid #ff6b2c;box-shadow:0 0 0 4px #fff,0 4px 14px rgba(0,0,0,.45);z-index:9}
 .schluss{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:34px}
 .schluss img{width:440px;border-radius:100px}.schluss b{font-size:130px}.schluss p{font-size:50px;line-height:1.35;padding:0 80px;color:#f0e2d9}
 .unter{position:absolute;left:60px;right:60px;bottom:52px;text-align:center;font-size:36px;line-height:1.3;font-weight:600;min-height:94px;display:flex;align-items:center;justify-content:center;text-wrap:balance}
-</style></head><body><script>
+.blase{border-radius:18px;padding:12px 14px;font-size:15px;line-height:1.4;margin-top:14px}
+</style></head><body><script src="bilder/ablauf/punkte.js"></script><script>
 const O='<span style="color:#ff8a55">KI</span>'
 const CODE="javascript:(()=>{const s=document.createElement('script');s.src='https://cooki.kieserit.io/ausfuellen.js…"
 const url=(t,an)=>`<div class="leiste"><div class="adr ${an?'an':''}">${t}</div><div class="punkte">⋮</div></div>`
@@ -43,6 +44,31 @@ const BILD={
  6:p=>url(p<.42?'monsieur-cuisine.com':p>.92?'monsieur-cuisine.com':schreib('CooKI',p,.5,.66)+'<span style="color:#ff6b2c">|</span>',p>=.42&&p<=.92)+form(1,false)+(p>.68&&p<=.92?`<div class="karte" style="left:10px;right:10px;top:84px"><div class="zeile"><span style="font-size:25px;color:#d9480f">★</span><div><b>CooKI</b><div style="font-size:12px;color:#777">javascript:(()=&gt;{const s=…</div></div></div></div>`+tipp(p,.76,.92,150,124):'')+tipp(p,.3,.42,170,48)+(p>.92?bar('') :''),
  7:p=>url('monsieur-cuisine.com')+form(p<.56?1:2,p>.36&&p<.56||p>.7)+bar(p>.36&&p<.56?'OK: Titel, Beschreibung, Portionen …':p>.7?'OK: Vorb. 10 Min., Gesamt 25 Min.':'')+tipp(p,.22,.36,100,734)+tipp(p,.44,.56,288,734)+tipp(p,.6,.7,100,734),
 }
+// --- Ganzer Ablauf: Bilder und Tippstellen (P) kommen aus ablauf-fotos.mjs ---
+const app=(n)=>url('cooki.kieserit.io')+`<div class="inhalt"><img src="bilder/ablauf/${n}.jpg"></div>`
+const auf=(p,a,b,n)=>tipp(p,a,b,P[n][0],P[n][1]+80)
+const von=(p,a,b)=>Math.max(0,Math.min(1,(p-a)/(b-a)))
+const lauf=(p,a,b,n)=>Math.min(n-1,Math.floor(von(p,a,b)*n))
+const einf=(x,y)=>`<div class="karte" style="left:${x}px;top:${y}px;padding:0 20px"><div class="zeile" style="font-weight:600">Einfügen</div></div>`
+const AUFTRAG='Du bist Rezeptentwickler für den Monsieur Cuisine Smart. Wunsch: Etwas Cremiges mit Gnocchi und Tomaten …'
+const chat=(p)=>{const da=p>.3&&p<.42, weg=p>=.42, fertig=p>.62
+ return `<div class="leiste" style="font-size:19px;font-weight:600;justify-content:center">Dein KI-Chat</div><div class="inhalt" style="padding:4px 18px"><div style="font-size:13px;color:#777;margin-top:10px">Beispielansicht</div>`
+ +(weg?`<div class="blase" style="background:#ffe6da;margin-left:50px">${AUFTRAG}</div>`:`<div style="font-size:26px;font-weight:700;margin-top:190px;text-align:center">Womit kann ich helfen?</div>`)
+ +(weg&&!fertig?`<div class="blase" style="font-size:30px;color:#d9480f;letter-spacing:4px">${'•'.repeat(1+Math.floor(p*40)%3)}</div>`:'')
+ +(fertig?`<div class="blase" style="background:#f1f3f5;padding-bottom:6px"><b>Cremige Tomaten-Gnocchi</b><div style="font:13px/1.5 ui-monospace,Menlo,monospace;margin-top:8px;white-space:pre-wrap;color:#444">{ "portionen": 4,\n  "zutaten": [ "Gnocchi", … ],\n  "schritte": [ "Zerkleinern", … ] }</div><div class="zeile" style="color:#d9480f;font-weight:700">${p>.88?'✓ Kopiert':'⧉ Antwort kopieren'}</div></div>`:'')
+ +`<div style="position:absolute;left:14px;right:14px;bottom:18px;min-height:60px;border:1.5px solid #c9ccd1;border-radius:28px;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 18px;font-size:15px"><span style="flex:1;color:${da?'#1f1a17':'#777'}">${da?AUFTRAG:'Nachricht schreiben'}</span><span class="knopf" style="background:${da?'#ff6b2c':'#dfe2e6'};border-radius:50%;width:48px;padding:0;font-size:22px">↑</span></div></div>`
+ +(p>.12&&p<.3?einf(60,625):'')+tipp(p,.03,.18,150,732)+tipp(p,.2,.3,115,650)+tipp(p,.34,.42,348,732)+tipp(p,.76,.88,105,346)}
+Object.assign(BILD,{
+ geraet:p=>app(p<.9?'geraet':'wunsch0')+auf(p,.5,.88,'geraet'),
+ wunsch:p=>app(p>.88?'chip2':p>.7?'chip1':'wunsch'+lauf(p,.05,.55,9))+auf(p,.58,.72,'schnell')+auf(p,.77,.9,'familie'),
+ ki:p=>app(p<.45?'ki':'kopiert')+auf(p,.22,.45,'ki')+auf(p,.78,.98,'kopiert'),
+ chat,
+ einfuegen:p=>app(p<.62?'antwort':'rezept')+auf(p,.15,.42,'antwort')+(p>.32&&p<.62?einf(135,330):'')+tipp(p,.46,.62,190,356),
+ rezept:p=>{const q=von(p,.12,.92),e=q<.5?2*q*q:1-2*(1-q)*(1-q);return url('cooki.kieserit.io')+`<div class="inhalt"><img src="bilder/ablauf/rezept-lang.jpg" style="transform:translateY(${-e*(P.lang-700)}px)"></div>`},
+ kochen:p=>app(p<.1?'rezept-ruhe':p<.22?'koch1':p<.7?'koch1-'+lauf(p,.22,.65,6):p<.82?'koch2':'koch2-'+lauf(p,.82,1.1,4))+auf(p,0,.1,'kochen')+auf(p,.13,.22,'timer')+auf(p,.62,.7,'weiter')+auf(p,.74,.82,'timer2'),
+ geraetauf:p=>p<.14?app('rezept-ruhe')+auf(p,.03,.14,'uebertragen'):p<.28?app('uebertragen')+auf(p,.18,.28,'mc'):p<.56?BILD[6](.42+von(p,.28,.56)*.58):BILD[7](von(p,.56,1)),
+ teilen:p=>app(p<.4?'rezept-ruhe':'teilen')+auf(p,.15,.4,'teilen'),
+})
 let S
 // ?social: kleiner und höher, weil Instagram und Facebook oben und unten eigene Knöpfe einblenden
 const B=document.createElement('div')
@@ -52,7 +78,7 @@ window.init=(s)=>{S=s}
 window.zeichne=(t)=>{
  const s=S.find(x=>t<x.ende)||S.at(-1), p=Math.min(1,(t-s.start)/(s.ende-s.start-.35))
  const u=`<div class="unter">${s.untertitel}</div>`
- if(s.nr===1||s.nr===8) B.innerHTML=`<div class="schluss"><img src="bilder/roboter.png"><b>Coo${O}</b><p>${s.titel}</p></div>${u}`
- else B.innerHTML=`<div class="kopf"><span class="nr">${s.teil}</span><h1>${s.titel}</h1></div><div class="handy">${BILD[s.nr](p)}</div>`+u
+ if(!s.teil) B.innerHTML=`<div class="schluss"><img src="bilder/roboter.png"><b>Coo${O}</b><p>${s.titel}</p></div>${u}`
+ else B.innerHTML=`<div class="kopf"><span class="nr">${s.teil}</span><h1>${s.titel}</h1></div><div class="handy">${BILD[s.bild??s.nr](p)}</div>`+u
 }
 </script></body></html>
