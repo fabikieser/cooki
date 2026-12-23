@@ -78,6 +78,8 @@ console.log("Umrechnen-Tests grün");
   assert.equal(mit(undefined, {}).geraet, "mcsmart"); // alte Rezepte ohne Gerät
   assert.equal(mit("constructor", {}).geraet, "mcsmart");
   assert.equal(mit("maschine", { temperatur_c: 150 }).schema, "cooki/v1");
+  assert.equal(mit("maschine", { temperatur_c: 230 }).schritte[0].temperatur_c, 230);
+  assert.throws(() => mit("maschine", { temperatur_c: 231 }));
   assert.throws(() => mit("mcsmart", { temperatur_c: 150 }));
   const herd = mit("herd", { einstellung: "Backofen 180 °C", temperatur_c: 180, stufe: 99 }).schritte[0];
   assert.equal(herd.temperatur_c, 0);

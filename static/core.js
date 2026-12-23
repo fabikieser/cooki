@@ -28,7 +28,7 @@ export const GERAETE = {
   herd: { name: "Herd & Backofen", maschine: false, tempMax: 0, liter: 0, schema: "cooki/v1" },
 };
 /** Heißer wird keine der gängigen Kochmaschinen; schützt vor Unsinn in fremden Rezepten. */
-const TEMP_MAX_MASCHINE = 160;
+const TEMP_MAX_MASCHINE = 230;
 
 /** Wie das Rezept entsteht: `feld` = Beschriftung im Prompt. */
 export const ARTEN = {
