@@ -65,10 +65,9 @@ const CONNECT_SEITE = `<!doctype html><meta charset="utf-8"><button>MC connect</
   $("#ok").onclick = () => { __schritte.push([$("#prog").value, text.value, $("#min").value, $("#sek").value, $("#g").value].join("|")); $(".v-dialog").hidden = true; };
 </script>`;
 
-// Compact: gleiche Programme wie der Connect, aber mit Titelfeld wie beim Smart; Turbo behält hier kein Anweisungsfeld
+// Compact: gleiche Programme wie der Connect, aber mit Titelfeld wie beim Smart
 const COMPACT_SEITE = CONNECT_SEITE.replace("MC connect", "MC compact")
   .replace('<div class="v-dialog" hidden>', '<div class="v-dialog" hidden><input type="text" id="titel" placeholder="z. B. Zwiebeln vorbereiten">')
-  .replace('!["Waage", "Turbo"].includes(n); $("#gewicht")', 'n !== "Waage"; $("#gewicht")')
   .replace("__schritte.push([", '__schritte.push([$("#titel").value, ')
   // Die echte Seite entfernt den Dialog beim Schließen, daran erkennt die Ausfüllhilfe das Ende
   .replace('$(".v-dialog").hidden = true; };', '$(".v-dialog").hidden = true; $("#titel").placeholder = ""; };')
@@ -223,7 +222,7 @@ try {
   await status.getByText("5/5 Schritte").waitFor({ timeout: 25000 });
   assert.deepEqual(await page.evaluate(() => window.__schritte), [
     "Mehl|Waage|Mehl einwiegen.|||200", "Teig: Glatt kneten.|Einfaches Kneten||1|30|", "Garen|Dampfgaren||20|0|",
-    "Hacken: Kurz drücken.|Turbo||||", "Ruhen||Abdecken.|||",
+    "Hacken|Turbo|[Turbo] Kurz drücken.|||", "Ruhen||Abdecken.|||",
   ]);
 
   // Fremde Domain (auch eine ähnlich klingende) bricht ab

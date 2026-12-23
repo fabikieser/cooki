@@ -424,11 +424,11 @@
 
   // „Manuelles Kochen“ hat kein Feld für die Anweisung, sie ginge still verloren („Wasser zugeben“, „ohne Messbecher“).
   // Deshalb kurz in den Titel (höchstens 80 Zeichen), sonst als eigener Textschritt davor. Nur die Waage behält das Feld.
-  // Der Connect kennt keine Schritt-Titel, dort immer als Textschritt; dafür behält auch Turbo das Feld.
+  // Der Connect kennt keine Schritt-Titel, dort immer als Textschritt. Bei Connect und Compact behält auch Turbo das Feld.
   function mitAnweisung(schritte, connect = false, kleineListe = connect) {
     return schritte.flatMap((s) => {
       const programm = mappeAutomatikprogramm(s, kleineListe);
-      if (!istGeraeteschritt(s) || programm === "Waage" || (connect && programm === "Turbo")) return [s];
+      if (!istGeraeteschritt(s) || programm === "Waage" || (kleineListe && programm === "Turbo")) return [s];
       const anweisung = [String(s.anweisung || "").trim(), s.messbecher_eingesetzt === false ? "Ohne Messbecher." : ""].filter(Boolean).join(" ");
       if (connect) return [{ titel: s.titel, anweisung }, s];
       if (!anweisung) return [s];
