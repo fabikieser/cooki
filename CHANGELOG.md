@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.8.0] – 2026-12-23
+
 ### Hinzugefügt
 - Alle Neuerungen und die Liste der passenden Geräte stehen jetzt auch auf der Projektseite bei KIeserIT.
 
