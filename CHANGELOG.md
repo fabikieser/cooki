@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.6.1] – 2026-12-23
+
 ### Geändert
 - Bei „Andere Küchenmaschine“ sind jetzt bis zu 230 °C als höchste Temperatur möglich (vorher 160 °C).
 
