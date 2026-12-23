@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.7.0] – 2026-12-23
+
 ### Hinzugefügt
 - Monsieur Cuisine Compact (Beta) als eigenes Gerät: Rezepte passend zum kleinen Mixbehälter, eigene Grenzen für Kneten und Stufen, auch zum Ausfüllen auf monsieur-cuisine.com.
 
