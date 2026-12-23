@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.6.2] – 2026-12-23
+
 ### Sicherheit
 - Angreifer werden erkannt und befristet gesperrt. Ein Zugriffsprotokoll gibt es weiterhin nicht, der Datenschutzhinweis erklärt es.
 
