@@ -15,6 +15,7 @@ Kostenlose, quelloffene Rezept-App unter https://cooki.kieserit.io. Die eigene K
 - Die Zielseite nutzt Vuetify 2. Einheiten sind Auswahllisten (`waehleAusListe`), keine Textfelder; ohne „Portionen“ bleibt das Rezept unvollständig.
 - „Manuelles Kochen“ hat kein Anweisungsfeld: `mitAnweisung` rettet den Text in den Titel oder einen Schritt davor.
 - Connect (`mcconnect`): Schritte haben dort keinen Titel, Kneten heißt „Einfaches Kneten“ (45–120 s speicherbar), bei Hitze oder Linkslauf höchstens Stufe 3.
+- Compact (`mccompact`, SMCC 1100): Schritt-Dialog mit Titel wie beim Smart, Programmliste wie beim Connect. Grenzen aus Anleitung und Formular (23.12.2026): 1,5 Liter, Kneten 45–90 s und nur einmal, über 10 Min. höchstens Stufe 6. Übertragung noch nicht mit echtem Gerät geprüft.
 - Nach Änderungen auf der echten Seite in Handy- und Computerbreite prüfen, dabei nichts speichern oder veröffentlichen.
 
 ## Befehle

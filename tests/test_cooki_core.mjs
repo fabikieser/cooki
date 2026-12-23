@@ -136,3 +136,22 @@ console.log("Teilen- und Sicherungs-Tests grün");
   assert.throws(() => connect({ temperatur_c: 140 }));
   console.log("Connect-Tests grün");
 }
+
+// Monsieur Cuisine Compact: 1,5 Liter, Kneten 45 bis 90 Sekunden, Stufe bei Hitze, Linkslauf und langer Laufzeit begrenzt
+{
+  const compact = (schritt) => validateRecipe({ geraet: "mccompact", titel: "Test", zutaten: [{ name: "Mehl" }], schritte: [{ anweisung: "Los.", ...schritt }] });
+  const auftrag = buildPrompt({ geraet: "mccompact" });
+  assert.equal(compact({}).schema, "cooki-mc-compact/v1");
+  assert.match(auftrag, /Monsieur Cuisine Compact \(1,5-Liter-Mixbehälter\)[\s\S]*höchstens 200 g Mehl[\s\S]*kneten 45 bis 90[\s\S]*"geraet": "mccompact"/);
+  assert.match(buildPrompt({}), /Monsieur Cuisine Smart \(3-Liter-Mixbehälter\)/);
+  assert.doesNotMatch(buildPrompt({ geraet: "mcconnect" }), /1,5 Liter/);
+  assert.equal(compact({ temperatur_c: 100, stufe: 6 }).schritte[0].stufe, 3);
+  assert.equal(compact({ linkslauf: true, stufe: 5 }).schritte[0].stufe, 3);
+  assert.equal(compact({ stufe: 8, dauer_sekunden: 600 }).schritte[0].stufe, 8);
+  assert.equal(compact({ stufe: 8, dauer_sekunden: 601 }).schritte[0].stufe, 6);
+  assert.equal(compact({ modus: "kneten", dauer_sekunden: 30 }).schritte[0].dauer_sekunden, 45);
+  assert.equal(compact({ modus: "kneten", dauer_sekunden: 90 }).schritte[0].dauer_sekunden, 90);
+  assert.throws(() => compact({ modus: "kneten", dauer_sekunden: 91 }), /höchstens 1 Min\. 30 Sek\. am Stück\. Bitte deine KI um weniger Teig/);
+  assert.throws(() => compact({ temperatur_c: 131 }));
+  console.log("Compact-Tests grün");
+}

@@ -79,6 +79,12 @@ try {
     assert.match(await page.getAttribute("#mc-link", "href"), /devices=mc-connect$/);
     assert.ok(await page.isVisible("#btn-uebertragen"));
     await page.click("#btn-geraet");
+    await page.click('[data-geraet="mccompact"]');
+    assert.equal(await page.textContent("#geraet-name"), "Monsieur Cuisine Compact (Beta)");
+    await page.click("#btn-beispiel");
+    assert.match(await page.getAttribute("#mc-link", "href"), /devices=mc-compact$/);
+    assert.match(await page.textContent("#r-meta"), /^2 Portionen/);
+    await page.click("#btn-geraet");
     await page.click('[data-geraet="mcsmart"]');
     assert.equal(await page.textContent("#geraet-name"), "Monsieur Cuisine Smart");
     await page.click(".arten label:has-text('Das ist noch da')");

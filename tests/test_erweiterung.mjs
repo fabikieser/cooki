@@ -65,6 +65,15 @@ const CONNECT_SEITE = `<!doctype html><meta charset="utf-8"><button>MC connect</
   $("#ok").onclick = () => { __schritte.push([$("#prog").value, text.value, $("#min").value, $("#sek").value, $("#g").value].join("|")); $(".v-dialog").hidden = true; };
 </script>`;
 
+// Compact: gleiche Programme wie der Connect, aber mit Titelfeld wie beim Smart; Turbo behält hier kein Anweisungsfeld
+const COMPACT_SEITE = CONNECT_SEITE.replace("MC connect", "MC compact")
+  .replace('<div class="v-dialog" hidden>', '<div class="v-dialog" hidden><input type="text" id="titel" placeholder="z. B. Zwiebeln vorbereiten">')
+  .replace('!["Waage", "Turbo"].includes(n); $("#gewicht")', 'n !== "Waage"; $("#gewicht")')
+  .replace("__schritte.push([", '__schritte.push([$("#titel").value, ')
+  // Die echte Seite entfernt den Dialog beim Schließen, daran erkennt die Ausfüllhilfe das Ende
+  .replace('$(".v-dialog").hidden = true; };', '$(".v-dialog").hidden = true; $("#titel").placeholder = ""; };')
+  .replace('$("#neu").onclick = () => {', '$("#neu").onclick = () => { $("#titel").placeholder = "z. B. Zwiebeln vorbereiten";');
+
 const browser = await chromium.launch();
 try {
   const context = await browser.newContext({ viewport: { width: 320, height: 640 } });
@@ -119,7 +128,7 @@ try {
 
   // Falsches Gerät und falscher Inhalt werden abgelehnt
   await feld.fill(rezept({ schema: "cooki/v1" }));
-  assert.match(await status.innerText(), /nicht für den Monsieur Cuisine Smart oder Connect/);
+  assert.match(await status.innerText(), /nicht für den Monsieur Cuisine Smart, Connect oder Compact/);
   for (const falsch of ["Hallo", rezept({ titel: 5 }), rezept({ zutaten: Array(101).fill({}) }), rezept({ schritte: [null] }), rezept({ x: "a".repeat(310_000) })]) {
     await feld.fill("");
     await clip(falsch);
@@ -194,6 +203,27 @@ try {
   await status.getByText("6/6 Schritte").waitFor({ timeout: 25000 });
   assert.deepEqual(await page.evaluate(() => window.__schritte), [
     "Waage|Mehl: Mehl einwiegen.|||250", "|Teig: Glatt kneten.|||", "Einfaches Kneten||1|30|", "|Garen|||", "Dampfgaren||20|0|", "|Ruhen: Abdecken.|||",
+  ]);
+
+  // Compact: Titel und Programme zusammen; ein Connect-Rezept wird dort abgelehnt
+  await context.route(`${MC}?compact`, (r) => r.fulfill({ contentType: "text/html", body: COMPACT_SEITE }));
+  await lade(`${MC}?compact`);
+  await clip(rezept({ schema: "cooki-mc-connect/v1" }));
+  await knopf("Ausfüllen").click();
+  await status.getByText("Dein Rezept ist für den Connect, diese Seite für den Compact.").waitFor();
+  await knopf("Anderes Rezept").click();
+  await clip(rezept({ schema: "cooki-mc-compact/v1", schritte: [
+    { titel: "Mehl", anweisung: "Mehl einwiegen.", modus: "wiegen", gewicht_g: 200 },
+    { titel: "Teig", anweisung: "Glatt kneten.", modus: "kneten", dauer_sekunden: 90 },
+    { titel: "Garen", anweisung: "", modus: "dampfgaren", dauer_sekunden: 1200, temperatur_c: 120 },
+    { titel: "Hacken", anweisung: "Kurz drücken.", modus: "zerkleinern", turbo: true },
+    { titel: "Ruhen", anweisung: "Abdecken.", modus: "manuell" },
+  ] }));
+  await knopf("Ausfüllen").click();
+  await status.getByText("5/5 Schritte").waitFor({ timeout: 25000 });
+  assert.deepEqual(await page.evaluate(() => window.__schritte), [
+    "Mehl|Waage|Mehl einwiegen.|||200", "Teig: Glatt kneten.|Einfaches Kneten||1|30|", "Garen|Dampfgaren||20|0|",
+    "Hacken: Kurz drücken.|Turbo||||", "Ruhen||Abdecken.|||",
   ]);
 
   // Fremde Domain (auch eine ähnlich klingende) bricht ab

@@ -145,7 +145,7 @@ function zeigeGeraet() {
   $("geraet-wahl").hidden = Boolean(g);
   $("geraet-zeile").hidden = !g;
   $("start").hidden = !g;
-  if (g) $("geraet-name").textContent = GERAETE[g.geraet].name + (g.geraet === "mcconnect" ? " (Beta)" : "");
+  if (g) $("geraet-name").textContent = GERAETE[g.geraet].name + (GERAETE[g.geraet].beta ? " (Beta)" : "");
 }
 
 document.querySelectorAll(".geraet").forEach((knopf) => {
@@ -307,11 +307,12 @@ $("antwort").oninput = () => {
 
 /** Fertiges Beispielrezept, damit man CooKI ohne KI ausprobieren kann. */
 function beispiel(geraet) {
+  const f = geraet === "mccompact" ? 0.5 : 1; // halbe Menge, sonst wäre der kleine Mixbehälter randvoll
   const s = (titel, anweisung, rest) => ({ titel, anweisung, ...rest });
   const maschine = [
     s("Zerkleinern", "Zwiebel und Knoblauch einfüllen, zerkleinern und nach unten schieben.", { modus: "zerkleinern", dauer_sekunden: 5, stufe: 6 }),
     s("Anbraten", "Olivenöl zugeben und ohne Messbecher anschwitzen.", { modus: "anbraten", dauer_sekunden: 180, temperatur_c: 120, stufe: 1, messbecher_eingesetzt: false }),
-    s("Soße kochen", "Passierte Tomaten, 200 ml Wasser, Salz und Pfeffer aufkochen.", { modus: "kochen", dauer_sekunden: 300, temperatur_c: 100, stufe: 2 }),
+    s("Soße kochen", `Passierte Tomaten, ${200 * f} ml Wasser, Salz und Pfeffer aufkochen.`, { modus: "kochen", dauer_sekunden: 300, temperatur_c: 100, stufe: 2 }),
     s("Gnocchi garen", "Gnocchi zugeben und im Linkslauf gar ziehen.", { modus: "kochen", dauer_sekunden: 480, temperatur_c: 100, stufe: 1, linkslauf: true }),
     s("Cremig rühren", "Frischkäse unterrühren und heiß servieren.", { modus: "ruehren", dauer_sekunden: 60, temperatur_c: 80, stufe: 2, linkslauf: true }),
   ];
@@ -322,12 +323,12 @@ function beispiel(geraet) {
     s("Gnocchi garen", "Gnocchi zugeben und unter Rühren gar ziehen.", { dauer_sekunden: 480, einstellung: "kleine Hitze" }),
     s("Fertig machen", "Frischkäse unterrühren und heiß servieren.", { dauer_sekunden: 60, einstellung: "kleine Hitze" }),
   ];
-  const z = (name, menge, einheit, hinweis = "") => ({ name, menge, einheit, hinweis });
+  const z = (name, menge, einheit, hinweis = "") => ({ name, menge: menge * f, einheit, hinweis });
   return validateRecipe({
     geraet,
     titel: "Cremige Tomaten-Gnocchi",
     kurzbeschreibung: "Feierabend-Gericht in einem Topf – ideal für die ganze Familie.",
-    portionen: 4,
+    portionen: 4 * f,
     vorbereitungszeit_min: 10,
     gesamtzeit_min: 25,
     naehrwerte: { brennwert: 495, eiweiss: 14, kohlenhydrate: 61, fett: 20 },

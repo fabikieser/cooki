@@ -19,11 +19,13 @@ export const ERLAUBTE_MODI = new Set([
 /**
  * Geräteprofile. `maschine: false` heißt: keine Temperatur/Stufe je Schritt, stattdessen Freitext `einstellung`.
  * `mc` ist das Gerätekürzel auf monsieur-cuisine.com; nur damit lässt sich ein Rezept dorthin übertragen.
+ * `beta` zeigt den Zusatz „(Beta)“ in der Geräteanzeige.
  * `tempMax`/`liter` sind bei „andere Küchenmaschine“ nur Vorgaben, die der Nutzer anpassen kann.
  */
 export const GERAETE = {
   mcsmart: { name: "Monsieur Cuisine Smart", maschine: true, tempMax: 130, liter: 3, schema: "cooki-mc-smart/v1", mc: "mc-smart" },
-  mcconnect: { name: "Monsieur Cuisine Connect", maschine: true, tempMax: 130, liter: 3, schema: "cooki-mc-connect/v1", mc: "mc-connect" },
+  mcconnect: { name: "Monsieur Cuisine Connect", maschine: true, tempMax: 130, liter: 3, schema: "cooki-mc-connect/v1", mc: "mc-connect", beta: true },
+  mccompact: { name: "Monsieur Cuisine Compact", maschine: true, tempMax: 130, liter: 1.5, schema: "cooki-mc-compact/v1", mc: "mc-compact", beta: true },
   maschine: { name: "Andere Küchenmaschine", maschine: true, tempMax: 120, liter: 2, schema: "cooki/v1" },
   herd: { name: "Herd & Backofen", maschine: false, tempMax: 0, liter: 0, schema: "cooki/v1" },
 };
@@ -74,6 +76,17 @@ const REGELN_CONNECT = `- Sobald temperatur_c über 0 liegt oder linkslauf true 
 - dampfgaren: temperatur_c 120, stufe 0, vorher mindestens 500 ml Wasser in den Mixbehälter
 `;
 
+// Bedienungsanleitung SMCC 1100 A1, Kapitel 7.1, 8.7 bis 8.11 und 11; beim Hefeteig gilt die kleinere der dort genannten Mehlmengen
+const REGELN_COMPACT = `- Kleiner Mixbehälter: Alle Zutaten zusammen höchstens 1,5 Liter, auf Stufe 10 oder mit Turbo höchstens 1 Liter. Passt die Menge nicht, rechne das Rezept auf weniger Portionen um und trage diese Zahl bei portionen ein
+- Sobald temperatur_c über 0 liegt oder linkslauf true ist: stufe höchstens 3
+- Schritte über 10 Minuten: stufe höchstens 6
+- Teig: höchstens 200 g Mehl bei festem Teig oder Hefeteig, höchstens 500 g bei flüssigem Teig. Nur EIN Knet-Schritt je Rezept, danach braucht das Gerät 30 Minuten Pause vom Kneten
+- anbraten: höchstens 500 g, temperatur_c 100 bis 130, stufe 1, höchstens 840 Sekunden
+- dampfgaren: nur wenn ausdrücklich gewünscht (Dampfaufsatz ist Zubehör), temperatur_c 120, stufe 0, vorher mindestens 500 ml Wasser in den Mixbehälter
+`;
+/** Zusatzregeln je Gerät für den Auftrag an die KI. */
+const REGELN_GERAET = { mcconnect: REGELN_CONNECT, mccompact: REGELN_COMPACT };
+
 const REGELN_HERD = `- Es gibt KEINE Küchenmaschine: nur Herd, Backofen und übliche Küchengeräte (Topf, Pfanne, Messer, Handrührgerät).
 - einstellung: Hitze oder Ofen kurz und konkret, z. B. "mittlere Hitze" oder "Backofen 180 °C Umluft", sonst ""`;
 
@@ -91,10 +104,10 @@ export function buildPrompt({ art = "wunsch", eingabe = "", portionen = 4, tags 
   const fuer = !g.maschine
     ? "Herd und Backofen (ohne Küchenmaschine)"
     : g.mc
-      ? `den ${g.name} (3-Liter-Mixbehälter)`
+      ? `den ${g.name} (${String(g.liter).replace(".", ",")}-Liter-Mixbehälter)`
       : `eine Küchenmaschine mit Kochfunktion und Waage (${liter || g.liter}-Liter-Mixbehälter)`;
   const knetregel =
-    { mcsmart: "; kneten mindestens 60 (Programm „Fester Teig“, empfohlen 120)", mcconnect: "; kneten 45 bis 120, nie länger; dampfgaren höchstens 3600" }[geraet] ?? "";
+    { mcsmart: "; kneten mindestens 60 (Programm „Fester Teig“, empfohlen 120)", mcconnect: "; kneten 45 bis 120, nie länger; dampfgaren höchstens 3600", mccompact: "; kneten 45 bis 90, nie länger; dampfgaren höchstens 3600" }[geraet] ?? "";
   const laengen =
     g.mc
       ? "titel: höchstens 80 Zeichen, anweisung: höchstens 220 Zeichen (harte Grenze bei monsieur-cuisine.com!)"
@@ -110,7 +123,7 @@ Vorgaben: ${tags.length ? tags.join(", ") : "keine besonderen Vorgaben"}${
 
 Technische Regeln:
 ${g.maschine ? REGELN_MASCHINE(g.mc ? g.tempMax : tempMax || g.tempMax) : REGELN_HERD}
-${geraet === "mcconnect" ? REGELN_CONNECT : ""}- dauer_sekunden: immer ganze Sekunden (z. B. 5 Minuten = 300), 0 wenn der Schritt keine feste Zeit hat${knetregel}
+${REGELN_GERAET[geraet] ?? ""}- dauer_sekunden: immer ganze Sekunden (z. B. 5 Minuten = 300), 0 wenn der Schritt keine feste Zeit hat${knetregel}
 - ${laengen}
 - Sicherheit: Geflügel und Hackfleisch vollständig durchgaren (Kerntemperatur mindestens 75 °C) und das im Schritt erwähnen${
     g.maschine ? "; Mixbehälter nie über die maximale Füllmenge füllen" : ""
@@ -152,7 +165,7 @@ export function extractJson(raw) {
 }
 
 /** Knetzeit in Sekunden, die sich auf monsieur-cuisine.com speichern lässt. */
-const KNETEN = { mcsmart: [60, Infinity], mcconnect: [45, 120] };
+const KNETEN = { mcsmart: [60, Infinity], mcconnect: [45, 120], mccompact: [45, 90] };
 
 // Obergrenzen für Rezepte aus fremder Hand (geteilte Links, Sicherungsdateien)
 const MAX_EINTRAEGE = 100;
@@ -234,10 +247,12 @@ export function validateRecipe(input) {
       const [min, max] = KNETEN[geraet];
       // Zu kurzes Kneten anheben, sonst sperrt monsieur-cuisine.com das Speichern. Zu langes nicht still kürzen: Der Teig würde nichts.
       dauer = Math.max(min, dauer);
-      if (dauer > max) throw new Error(`Schritt ${idx + 1}: Der ${g.name} knetet höchstens ${formatDauer(max)} am Stück. Bitte deine KI, das Kneten auf mehrere Schritte zu verteilen.`);
+      if (dauer > max) throw new Error(`Schritt ${idx + 1}: Der ${g.name} knetet höchstens ${formatDauer(max)} am Stück. ${geraet === "mccompact" ? "Bitte deine KI um weniger Teig und kürzeres Kneten." : "Bitte deine KI, das Kneten auf mehrere Schritte zu verteilen."}`);
     }
-    // Der Connect rührt bei Hitze und im Linkslauf höchstens auf Stufe 3 (Bedienungsanleitung, Kapitel 10.7 und 10.8)
-    if (geraet === "mcconnect" && (temp > 0 || s?.linkslauf)) stufe = Math.min(stufe, 3);
+    // Connect und Compact rühren bei Hitze und im Linkslauf höchstens auf Stufe 3 (Bedienungsanleitungen, Kapitel 10.7/10.8 und 8.7/8.10)
+    if ((geraet === "mcconnect" || geraet === "mccompact") && (temp > 0 || s?.linkslauf)) stufe = Math.min(stufe, 3);
+    // Stufe 7 bis 10 läuft beim Compact höchstens 10 Minuten, sonst lässt sich der Schritt nicht speichern
+    if (geraet === "mccompact" && dauer > 600) stufe = Math.min(stufe, 6);
 
     // Waage braucht ein Zielgewicht; fehlt es, aus der genannten Zutat (g/ml) ableiten, sonst Textschritt
     let gewicht = begrenzt(s?.gewicht_g, 0, 10000, 0);

@@ -27,7 +27,7 @@ die mit dem Monsieur Cuisine, einer anderen Küchenmaschine oder einfach am Herd
 ## Was es kann
 
 - **Rezepte nach Wunsch:** aus einer Idee, aus Resten im Kühlschrank, aus einem vorhandenen Rezept oder vom Foto.
-- **Passend zum Gerät:** Monsieur Cuisine Smart, Monsieur Cuisine Connect (Beta), andere Küchenmaschinen oder Herd und Backofen.
+- **Passend zum Gerät:** Monsieur Cuisine Smart, Monsieur Cuisine Connect und Compact (beide Beta), andere Küchenmaschinen oder Herd und Backofen.
 - **Mit deiner KI:** Du nutzt deinen eigenen Chat bei Gemini, ChatGPT oder Claude. Einen Schlüssel brauchst du nicht.
 - **Geprüft:** CooKI kontrolliert Temperaturen, Stufen und Zeiten, bevor du kochst.
 - **Kochmodus:** große Schrift, Timer je Schritt, der Bildschirm bleibt an.
@@ -41,7 +41,7 @@ die mit dem Monsieur Cuisine, einer anderen Küchenmaschine oder einfach am Herd
 3. Die Antwort der KI kopieren und in CooKI einfügen. Das Rezept wird geprüft und gespeichert.
 4. „Jetzt kochen“ antippen oder das Rezept an den Monsieur Cuisine übertragen.
 
-### An den Monsieur Cuisine Smart oder Connect übertragen
+### An den Monsieur Cuisine Smart, Connect oder Compact übertragen
 
 | Gerät | Weg |
 |---|---|

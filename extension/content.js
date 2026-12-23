@@ -327,15 +327,16 @@
   }
 
   // Modus aus dem Rezept → Name des Automatikprogramms in der Auswahlliste der Seite
-  function mappeAutomatikprogramm(s, connect = false) {
+  // `kleineListe`: Connect und Compact haben dieselben sechs Programme, der Smart deutlich mehr
+  function mappeAutomatikprogramm(s, kleineListe = false) {
     // Explizit gesetztes Programm im JSON hat immer Vorrang.
     if (s.programm) return s.programm;
     if (s.turbo) return "Turbo";
     switch (String(s.modus || "").toLowerCase()) {
       case "wiegen": return "Waage";
-      case "kneten": return connect ? "Einfaches Kneten" : "Fester Teig";
-      // Nur der Connect hat ein eigenes Programm dafür; ohne Zeit lässt es sich nicht speichern
-      case "dampfgaren": return connect && s.dauer_sekunden ? "Dampfgaren" : "Manuelles Kochen";
+      case "kneten": return kleineListe ? "Einfaches Kneten" : "Fester Teig";
+      // Nur Connect und Compact bieten hier ein eigenes Programm dafür; ohne Zeit lässt es sich nicht speichern
+      case "dampfgaren": return kleineListe && s.dauer_sekunden ? "Dampfgaren" : "Manuelles Kochen";
       case "puerieren": return "Pürieren";
       case "smoothie": return "Smoothie";
       case "sous_vide": return "Sous-vide";
@@ -424,9 +425,9 @@
   // „Manuelles Kochen“ hat kein Feld für die Anweisung, sie ginge still verloren („Wasser zugeben“, „ohne Messbecher“).
   // Deshalb kurz in den Titel (höchstens 80 Zeichen), sonst als eigener Textschritt davor. Nur die Waage behält das Feld.
   // Der Connect kennt keine Schritt-Titel, dort immer als Textschritt; dafür behält auch Turbo das Feld.
-  function mitAnweisung(schritte, connect = false) {
+  function mitAnweisung(schritte, connect = false, kleineListe = connect) {
     return schritte.flatMap((s) => {
-      const programm = mappeAutomatikprogramm(s, connect);
+      const programm = mappeAutomatikprogramm(s, kleineListe);
       if (!istGeraeteschritt(s) || programm === "Waage" || (connect && programm === "Turbo")) return [s];
       const anweisung = [String(s.anweisung || "").trim(), s.messbecher_eingesetzt === false ? "Ohne Messbecher." : ""].filter(Boolean).join(" ");
       if (connect) return [{ titel: s.titel, anweisung }, s];
@@ -440,7 +441,8 @@
   // damit nie unbemerkt ein halber Schritt im Rezept landet.
   async function fuelleSchritte(rezept, zeige) {
     const connect = rezept.schema === CONNECT;
-    const schritte = mitAnweisung(rezept.schritte || [], connect);
+    const kleineListe = connect || rezept.schema === COMPACT;
+    const schritte = mitAnweisung(rezept.schritte || [], connect, kleineListe);
     if (!schritte.length) return "Keine Schritte im JSON";
 
     let angelegt = 0;
@@ -451,8 +453,8 @@
       if (!addBtn) break;
       addBtn.click();
 
-      const programm = mappeAutomatikprogramm(s, connect);
-      // Smart: Dialog am Titelfeld erkennen. Connect: hat keins, also an der Überschrift des Programmschalters.
+      const programm = mappeAutomatikprogramm(s, kleineListe);
+      // Smart und Compact: Dialog am Titelfeld erkennen. Connect: hat keins, also an der Überschrift des Programmschalters.
       const titelEl = connect ? null : await warteAuf(() => document.querySelector('input[placeholder="z. B. Zwiebeln vorbereiten"]'), 3000);
       const connectDialog = connect
         ? await warteAuf(() => [...document.querySelectorAll(".v-dialog")].find((d) => istSichtbar(d) && /Automatikprogramm hinzufügen/i.test(d.innerText)), 3000)
@@ -635,6 +637,7 @@
   // Rezept kommt aus Zwischenablage, Textfeld oder sessionStorage: immer erst prüfen
   const SPEICHER = "cooki_rezept";
   const CONNECT = "cooki-mc-connect/v1";
+  const COMPACT = "cooki-mc-compact/v1";
   const KEIN_REZEPT = "Das ist kein CooKI-Rezept. Kopiere es in CooKI noch einmal.";
 
   // Kurze Prüfung auf Größe, Format und Listen. Streng geprüft hat schon CooKI selbst (validateRecipe).
@@ -647,10 +650,10 @@
       throw new Error(KEIN_REZEPT);
     }
     if (r?.schema === "cooki/v1") {
-      throw new Error("Dieses Rezept ist nicht für den Monsieur Cuisine Smart oder Connect. Stell in CooKI dein Gerät um und erstelle es neu.");
+      throw new Error("Dieses Rezept ist nicht für den Monsieur Cuisine Smart, Connect oder Compact. Stell in CooKI dein Gerät um und erstelle es neu.");
     }
     const liste = (l) => Array.isArray(l) && l.length <= 100 && l.every((e) => e && typeof e === "object");
-    const passt = r?.schema === "cooki-mc-smart/v1" || r?.schema === "kochki-mc-smart/v1" || r?.schema === CONNECT;
+    const passt = r?.schema === "cooki-mc-smart/v1" || r?.schema === "kochki-mc-smart/v1" || r?.schema === CONNECT || r?.schema === COMPACT;
     if (!passt || typeof r.titel !== "string" || !liste(r.zutaten) || !liste(r.schritte)) throw new Error(KEIN_REZEPT);
     return r;
   }
@@ -815,10 +818,11 @@
       const rezept = await holeRezept();
       if (!rezept) return;
       // Die Seite nennt ihr Gerät auf einem Knopf oben. Smart-Werte passen nicht zum Connect und umgekehrt.
-      const seitengeraet = alleButtons().map((b) => /^mc\s+(smart|connect)$/i.exec(b.innerText.trim())?.[1].toLowerCase()).find(Boolean);
-      const rezeptgeraet = rezept.schema === CONNECT ? "connect" : "smart";
+      const seitengeraet = alleButtons().map((b) => /^mc\s+(smart|connect|compact)$/i.exec(b.innerText.trim())?.[1].toLowerCase()).find(Boolean);
+      const rezeptgeraet = { [CONNECT]: "connect", [COMPACT]: "compact" }[rezept.schema] ?? "smart";
+      const name = (g) => g[0].toUpperCase() + g.slice(1);
       if (seitengeraet && seitengeraet !== rezeptgeraet) {
-        return zeige(`Dein Rezept ist für den ${rezeptgeraet === "smart" ? "Smart" : "Connect"}, diese Seite für den ${seitengeraet === "smart" ? "Smart" : "Connect"}. Öffne Monsieur Cuisine über den Knopf in CooKI.`, true);
+        return zeige(`Dein Rezept ist für den ${name(rezeptgeraet)}, diese Seite für den ${name(seitengeraet)}. Öffne Monsieur Cuisine über den Knopf in CooKI.`, true);
       }
       zeige("Ich fülle die Seite aus …");
       const nums0 = sichtbareInputs().filter((el) => el.type === "number" && el.placeholder === "0");
