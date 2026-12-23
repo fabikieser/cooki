@@ -39,6 +39,20 @@ if (bilder) mkdirSync(bilder, { recursive: true });
 const fehler = [];
 const browser = await chromium.launch();
 
+// Lesezeichen-Code: Manche Handy-Browser lehnen Adressen mit Leerzeichen ab. Als Adresse aufgerufen muss er die Ausfüllhilfe laden
+{
+  const page = await browser.newPage();
+  await page.goto(`${ADRESSE}/erweiterung.html`);
+  const code = await page.locator("#code").inputValue();
+  assert.doesNotMatch(code, /\s/);
+  await page.route("https://www.monsieur-cuisine.com/**", (r) => r.fulfill({ contentType: "text/html", body: "<body><p id=da>da</p></body>" }));
+  await page.route("https://cooki.kieserit.io/ausfuellen.js?*", (r) => r.fulfill({ contentType: "text/javascript", body: "window.geladen = true" }));
+  await page.goto("https://www.monsieur-cuisine.com/");
+  await page.evaluate((c) => { location.href = c; }, code);
+  await page.waitForFunction(() => window.geladen && document.getElementById("da"));
+  await page.close();
+}
+
 async function seite(breite, farbe, optionen = {}) {
   const context = await browser.newContext({ viewport: { width: breite, height: breite > 800 ? 800 : 740 }, colorScheme: farbe, permissions: ["clipboard-read", "clipboard-write"], ...optionen });
   const page = await context.newPage();
