@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.9.0] – 2026-12-24
+
 ### Hinzugefügt
 - Beim Teilen gibt es „Bild zum Posten“ mit Rezeptname und QR-Code, zum Beispiel für Facebook-Gruppen.
 
