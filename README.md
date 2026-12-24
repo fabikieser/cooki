@@ -28,6 +28,7 @@ die mit dem Monsieur Cuisine, einer anderen Küchenmaschine oder einfach am Herd
 
 - **Rezepte nach Wunsch:** aus einer Idee, aus Resten im Kühlschrank, aus einem vorhandenen Rezept oder vom Foto.
 - **Passend zum Gerät:** Monsieur Cuisine Smart, Monsieur Cuisine Connect und Compact (beide Beta), andere Küchenmaschinen oder Herd und Backofen.
+- **Geräte wechseln:** „Für mein Gerät anpassen“ lässt deine KI ein geteiltes Rezept umschreiben, zum Beispiel vom Smart für Connect oder Compact.
 - **Mit deiner KI:** Du nutzt deinen eigenen Chat bei Gemini, ChatGPT oder Claude. Einen Schlüssel brauchst du nicht.
 - **Geprüft:** CooKI kontrolliert Temperaturen, Stufen und Zeiten, bevor du kochst.
 - **Kochmodus:** große Schrift, Timer je Schritt, der Bildschirm bleibt an.

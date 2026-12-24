@@ -2,6 +2,9 @@
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- „Für mein Gerät anpassen“: Ist ein geteiltes oder gespeichertes Rezept für ein anderes Gerät, trägt CooKI es zum Umschreiben ein, und deine KI passt es an, zum Beispiel vom Smart an Connect oder Compact.
+
 ## [1.9.0] – 2026-12-24
 
 ### Hinzugefügt

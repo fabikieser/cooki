@@ -232,6 +232,19 @@ try {
   assert.equal(await gast.page.textContent("#r-titel"), boese);
   assert.equal(await gast.page.textContent("#r-quelle"), "Mit dir geteilt");
   assert.equal(await gast.page.textContent("#anzahl"), "0");
+  // Fremdes Gerät: Der Gast hat noch keins gewählt, nimmt den Compact und bekommt den Auftrag zum Umschreiben
+  await gast.page.click("#btn-anpassen");
+  assert.ok(await gast.page.isVisible("#geraet-wahl"));
+  await gast.page.click('[data-geraet="mccompact"]');
+  await gast.page.click("#btn-anpassen");
+  await foto(gast.page, "6-anpassen", 390, "light");
+  await gast.page.click("#btn-nur-kopieren");
+  await gast.page.waitForFunction(() => document.getElementById("status").textContent.includes("Auftrag ist kopiert"));
+  const umbau = await gast.page.evaluate(() => navigator.clipboard.readText());
+  for (const teil of ["Monsieur Cuisine Compact (1,5-Liter", "Übertrage das vorhandene Rezept", boese, '"geraet": "mccompact"', "höchstens 1,5 Liter"]) assert.ok(umbau.includes(teil), teil);
+  await gast.page.click("#btn-geraet");
+  await gast.page.click('[data-geraet="mcsmart"]');
+  assert.ok(await gast.page.isHidden("#btn-anpassen")); // schon fürs eigene Gerät
   await gast.page.click("#btn-speichern");
   assert.equal(await gast.page.textContent("#anzahl"), "1");
   assert.equal(new URL(gast.page.url()).hash, "");

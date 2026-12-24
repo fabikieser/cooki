@@ -145,8 +145,26 @@ function zeigeGeraet() {
   $("geraet-wahl").hidden = Boolean(g);
   $("geraet-zeile").hidden = !g;
   $("start").hidden = !g;
+  zeigeAnpassen();
   if (g) $("geraet-name").textContent = GERAETE[g.geraet].name + (GERAETE[g.geraet].beta ? " (Beta)" : "");
 }
+
+/** Der Knopf erscheint nur, wenn das offene Rezept nicht schon fürs eigene Gerät ist (oder noch keins gewählt ist). */
+function zeigeAnpassen() {
+  $("btn-anpassen").hidden = !aktuell || meinGeraet()?.geraet === aktuell.rezept.geraet;
+}
+
+// Füllt „Rezept umwandeln“ aus. Umschreiben muss die KI: Behälter, Stufen und Programme der Geräte sind verschieden
+$("btn-anpassen").onclick = () => {
+  const { rezept } = aktuell;
+  $("wunsch-form").elements.art.value = "text";
+  zeigeArt();
+  $("eingabe").value = formatAsText(rezept);
+  setzePortionen(rezept.portionen);
+  const g = meinGeraet();
+  $(g ? "s1" : "geraet-wahl").scrollIntoView();
+  melde(g ? `Rezept ist eingetragen. Wähle jetzt deine KI, sie schreibt es für ${GERAETE[g.geraet].name} um.` : "Wähle zuerst dein Gerät. Das Rezept ist schon eingetragen.");
+};
 
 document.querySelectorAll(".geraet").forEach((knopf) => {
   knopf.onclick = () => {
@@ -356,6 +374,7 @@ function zeigeRezept(eintrag) {
   $("r-desc").textContent = r.kurzbeschreibung;
   $("r-meta").textContent = `${r.portionen} Portionen · ${r.gesamtzeit_min} Min. · ${r.schwierigkeit} · ${GERAETE[r.geraet].name}`;
   $("btn-speichern").hidden = eintrag.gespeichert;
+  zeigeAnpassen();
   const { mc } = GERAETE[r.geraet];
   $("btn-uebertragen").hidden = !mc;
   $("mc-link").href = `https://www.monsieur-cuisine.com/de/create-recipe?devices=${mc}`;
