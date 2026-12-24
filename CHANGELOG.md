@@ -2,6 +2,12 @@
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- Beim Teilen gibt es „Bild zum Posten“ mit Rezeptname und QR-Code, zum Beispiel für Facebook-Gruppen.
+
+### Geändert
+- Geteilte Links beginnen jetzt mit dem Namen des Rezepts. Das Rezept steckt weiter nur im Link, gespeichert wird nichts. Alte Links funktionieren weiter.
+
 ## [1.8.1] – 2026-12-23
 
 ### Behoben

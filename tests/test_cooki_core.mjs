@@ -102,7 +102,9 @@ console.log("Geräte-Tests grün");
     schritte: [{ titel: "Mehl", anweisung: "Mehl wiegen", modus: "wiegen", gewicht_g: 280 }, { anweisung: "Braten", messbecher_eingesetzt: false, temperatur_c: 120, linkslauf: true }],
   });
   const f = await rezeptZuFragment(r);
-  assert.match(f, /^r=[\w-]+$/);
+  assert.match(f, /^Kaesespaetzle-Omi&r=[\w-]+$/);
+  assert.deepEqual(await rezeptAusFragment(`#${f.split("&")[1]}`), r); // Links von früher ohne Namen
+  assert.match(await rezeptZuFragment({ ...r, titel: "🧀" }), /^r=/);
   assert.deepEqual(await rezeptAusFragment(`#${f}`), r); // nichts geht verloren
   assert.equal(await rezeptAusFragment("#sonstwas"), null);
   await assert.rejects(rezeptAusFragment(`#${f.slice(0, 40)}`), /unvollständig/);

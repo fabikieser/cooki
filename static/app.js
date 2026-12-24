@@ -569,6 +569,38 @@ function zeichneQr(link) {
   return true;
 }
 
+/** Bild zum Posten: Rezeptname, QR-Code und Hinweis. Entsteht im Browser aus dem schon gezeichneten Code. */
+function qrBild(titel) {
+  const qr = $("qr");
+  const canvas = neu("canvas");
+  // Genau doppelt so groß wie der Code: füllt die ganze Breite, und die Kästchen bleiben scharf
+  const breite = (canvas.width = qr.width * 2);
+  const p = breite / 100;
+  canvas.height = Math.round(125 * p);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, breite, canvas.height);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(qr, 0, Math.round(14 * p), breite, breite);
+  ctx.fillStyle = "#1c1c1c";
+  ctx.textAlign = "center";
+  ctx.font = `bold ${5 * p}px system-ui, sans-serif`;
+  // Auf höchstens zwei Zeilen umbrechen, der Rest wird mit … gekürzt
+  const zeilen = [""];
+  for (const wort of titel.split(/\s+/)) {
+    const versuch = `${zeilen.at(-1)} ${wort}`.trim();
+    if (!zeilen.at(-1) || ctx.measureText(versuch).width <= 90 * p) zeilen[zeilen.length - 1] = versuch;
+    else zeilen.push(wort);
+  }
+  if (zeilen.length > 2) zeilen[1] += " …";
+  zeilen.slice(0, 2).forEach((zeile, i) => ctx.fillText(zeile, breite / 2, (7.5 + i * 6) * p, 94 * p));
+  ctx.font = `${3.6 * p}px system-ui, sans-serif`;
+  ctx.fillText("Mit der Handy-Kamera scannen und nachkochen", breite / 2, 116 * p, 94 * p);
+  ctx.font = `bold ${3.6 * p}px system-ui, sans-serif`;
+  ctx.fillText("cooki.kieserit.io", breite / 2, 121.5 * p);
+  return canvas.toDataURL("image/png");
+}
+
 // Link vor dem Öffnen berechnen: „Senden“ braucht eine frische Nutzergeste ohne Wartezeit
 $("btn-teilen").onclick = async () => {
   const titel = aktuell.rezept.titel;
@@ -578,15 +610,17 @@ $("btn-teilen").onclick = async () => {
   } catch {
     return melde("Dein Browser kann keinen Link erstellen. Nimm „Als Text kopieren“.", { fehler: true });
   }
-  const mitQr = zeichneQr(link);
+  const mitQr = zeichneQr(link.replace(/#.*&/, "#")); // ohne Namen, damit der Code gröber und leichter lesbar ist
   $("qr").hidden = !mitQr;
   $("qr-hinweis").textContent = mitQr
     ? "Mit der Handy-Kamera abfotografieren oder den Link schicken."
     : "Dieses Rezept ist zu lang für einen QR-Code. Schick einfach den Link.";
   $("teilen-status").textContent = "";
+  $("btn-qr-bild").hidden = !mitQr;
+  $("btn-qr-bild").onclick = () => ladeHerunter(`${dateiname(titel)}-qr.png`, qrBild(titel));
   $("btn-senden").hidden = !navigator.share;
   $("btn-link").classList.toggle("haupt", !navigator.share);
-  $("btn-senden").onclick = () => navigator.share({ title: titel, url: link }).catch(() => {});
+  $("btn-senden").onclick = () => navigator.share({ title: titel, text: `${titel}, ein Rezept aus CooKI:`, url: link }).catch(() => {});
   $("btn-link").onclick = () => kopiere(link, () => ($("teilen-status").textContent = "Link ist kopiert."));
   $("teilen").showModal();
 };

@@ -221,7 +221,10 @@ try {
   await page.click("#btn-link");
   await page.waitForFunction(() => document.getElementById("teilen-status").textContent);
   const link = await page.evaluate(() => navigator.clipboard.readText());
-  assert.match(link, /\/#r=/);
+  assert.match(link, /\/#[\w-]+&r=/);
+  const [bild] = await Promise.all([page.waitForEvent("download"), page.click("#btn-qr-bild")]);
+  assert.match(bild.suggestedFilename(), /-qr\.png$/);
+  if (bilder) await bild.saveAs(join(bilder, "teilen-bild.png"));
   await page.keyboard.press("Escape");
   const gast = await seite(390, "dark");
   await gast.page.goto(link);

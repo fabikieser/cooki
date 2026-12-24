@@ -416,17 +416,23 @@ function schlank(rezept) {
   );
 }
 
-/** Rezept → `r=…` für die Adresse: JSON packen, dann Base64 mit Zeichen, die in Links erlaubt sind. */
+/** Rezeptname für den Anfang des Links: Netzwerke zeigen oft nur die ersten Zeichen, Umlaute würden zu %C3%A4. */
+const linkName = (titel) =>
+  titel.replace(/ß/g, "ss").replace(/[äöüÄÖÜ]/g, "$&e").normalize("NFD").replace(/[^a-z0-9\p{M}]+/giu, "-").replace(/\p{M}/gu, "")
+    .slice(0, 50).replace(/^-+|-+$/g, "");
+
+/** Rezept → `Name&r=…` für die Adresse: JSON packen, dann Base64 mit Zeichen, die in Links erlaubt sind. */
 export async function rezeptZuFragment(rezept) {
   const bytes = await durchStrom(new TextEncoder().encode(schlank(rezept)), new CompressionStream("deflate-raw"));
   let binaer = "";
   for (const b of bytes) binaer += String.fromCharCode(b);
-  return `r=${btoa(binaer).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
+  const name = linkName(rezept.titel);
+  return `${name && `${name}&`}r=${btoa(binaer).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
 }
 
 /** Gegenstück zu rezeptZuFragment; `null`, wenn im Fragment kein Rezept steckt. */
 export async function rezeptAusFragment(hash) {
-  const treffer = /^#?r=([\w-]+)$/.exec(hash || "");
+  const treffer = /^#?(?:[\w-]+&)?r=([\w-]+)$/.exec(hash || "");
   if (!treffer) return null;
   const fehler = new Error("Der Rezept-Link ist unvollständig oder beschädigt. Bitte noch einmal schicken lassen.");
   if (treffer[1].length > MAX_LINK_ZEICHEN) throw fehler;
