@@ -362,7 +362,7 @@ try {
     assert.ok(await p.isHidden("#als-app"), name);
     assert.equal(await p.isVisible("#app-hinweis"), name === "Android", name);
     if (name === "Android") await foto(p, "7-app", 390, "light");
-    for (const [link, ziel] of [["#mc-link", "https://www.monsieur-cuisine.com/de/create-recipe?devices=mc-smart"], ["#einrichten-link", `${ADRESSE}/erweiterung.html`]]) {
+    for (const [link, ziel] of [["#mc-link", "https://www.monsieur-cuisine.com/de/create-recipe?devices=mc-smart"], ["#einrichten-link", `${ADRESSE}/erweiterung.html${name === "Android" ? "?app" : ""}`]]) {
       if (name === "iPhone") {
         const anfrage = new Promise((r) => cdpNavigation(p, r));
         await p.click(link);
@@ -371,6 +371,10 @@ try {
         await c.route("https://www.monsieur-cuisine.com/**", (r) => r.fulfill({ contentType: "text/html", body: "ok" }));
         const [fenster] = await Promise.all([c.waitForEvent("page"), p.click(link)]);
         await fenster.waitForURL(ziel);
+        if (link === "#einrichten-link") {
+          assert.equal(await fenster.isVisible("#aus-app"), name === "Android", name);
+          if (name === "Android") await foto(fenster, "8-aus-app", 390, "light");
+        }
         await fenster.close();
       }
       assert.equal(p.url(), `${ADRESSE}/app.html`, name);

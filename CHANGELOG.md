@@ -2,6 +2,9 @@
 
 ## [Unveröffentlicht]
 
+### Geändert
+- Android-App: Der Hinweis „In Chrome öffnen“ steht jetzt ganz oben auf der Einrichtungsseite und beim Übertragen über den Knöpfen.
+
 ## [1.11.0] – 2026-12-26
 
 ### Hinzugefügt

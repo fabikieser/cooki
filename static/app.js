@@ -462,7 +462,9 @@ if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
   // shortcut: iPads mit iPadOS 16 oder älter melden sich als Mac und sind nicht erkennbar, dort geht der Link nicht auf
   const safari = navigator.standalone && !/OS 1[0-6]_/.test(navigator.userAgent);
   // Chrome am Handy lässt keine Seite aus der App in den Browser springen (auch intent:// nicht), nur über sein Menü
-  $("app-hinweis").hidden = !/Android/.test(navigator.userAgent);
+  const android = /Android/.test(navigator.userAgent);
+  $("app-hinweis").hidden = !android;
+  if (android) $("einrichten-link").href = "/erweiterung.html?app";
   for (const link of [$("mc-link"), $("einrichten-link")]) {
     link.target = "_blank";
     // Erst beim Klick umschreiben: Die Adresse von mc-link wechselt mit dem Rezept

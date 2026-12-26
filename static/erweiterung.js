@@ -1,4 +1,7 @@
-/** Kopierknopf für den Lesezeichen-Code. */
+/** Einrichtungsseite: Kopierknopf für den Lesezeichen-Code und Hinweis für alle, die aus der Android-App kommen. */
+// Ob die Seite noch im App-Fenster liegt, verrät Chrome nicht. ?app bleibt auch nach „In Chrome öffnen“ stehen, der Text passt für beides
+document.getElementById("aus-app").hidden = !new URLSearchParams(location.search).has("app");
+
 const code = document.getElementById("code");
 const status = document.getElementById("code-status");
 
