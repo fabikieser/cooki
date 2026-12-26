@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.11.0] – 2026-12-26
+
 ### Hinzugefügt
 - CooKI lässt sich als App installieren. Die Einrichtung des Lesezeichens und Monsieur Cuisine öffnen sich dabei außerhalb der App: auf dem iPhone direkt in Safari, auf Android nach einem Tipp auf ⋮ und „In Chrome öffnen“.
 
