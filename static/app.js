@@ -455,16 +455,18 @@ $("btn-uebertragen").onclick = () => {
 
 // --- Installierte App ------------------------------------------------------------------------------------------------
 
+// Android bleibt beim Manifest mit display "browser": Das Symbol öffnet den echten Chrome samt Lesezeichen. Aus einer App käme
+// man dort nur über das Chrome-Menü heraus. iPhone und Computer schaffen den Sprung, sie bekommen die echte App.
+if (!/Android/.test(navigator.userAgent)) document.querySelector('link[rel="manifest"]').href = "/static/app.webmanifest";
+
 // Das Lesezeichen der Ausfüllhilfe gibt es nur im echten Browser, also müssen diese beiden Links aus der App heraus
 if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
   $("als-app").hidden = true;
   document.querySelector(".marke").href = "/app.html";
   // shortcut: iPads mit iPadOS 16 oder älter melden sich als Mac und sind nicht erkennbar, dort geht der Link nicht auf
   const safari = navigator.standalone && !/OS 1[0-6]_/.test(navigator.userAgent);
-  // Chrome am Handy lässt keine Seite aus der App in den Browser springen (auch intent:// nicht), nur über sein Menü
-  const android = /Android/.test(navigator.userAgent);
-  $("app-hinweis").hidden = !android;
-  if (android) $("einrichten-link").href = "/erweiterung.html?app";
+  // Nur noch für Android-Apps aus Version 1.11.0. Chrome am Handy lässt keine Seite aus der App in den Browser springen (auch intent:// nicht), nur über sein Menü
+  $("app-hinweis").hidden = !/Android/.test(navigator.userAgent);
   for (const link of [$("mc-link"), $("einrichten-link")]) {
     link.target = "_blank";
     // Erst beim Klick umschreiben: Die Adresse von mc-link wechselt mit dem Rezept

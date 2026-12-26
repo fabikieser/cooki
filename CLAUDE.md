@@ -11,8 +11,8 @@ Kostenlose, quelloffene Rezept-App unter https://cooki.kieserit.io. Die eigene K
 
 ## Ausfüllhilfe (`extension/content.js`)
 - Läuft als Erweiterung und als Lesezeichen (`/ausfuellen.js`), weil Chrome am Handy keine Erweiterungen kann. Beide nutzen dieselbe Datei.
-- Installierte App (seit 26.12.2026): Das Manifest hat `scope` und `start_url` `/app.html` (Kopie von `index.html`, entsteht beim Bauen). Alles andere liegt absichtlich außerhalb, damit die Einrichtungsseite nicht im App-Fenster aufgeht, denn dort gibt es keine Lesezeichen.
-- Aus der App in den Browser: iPhone ab iOS 17 über `x-safari-https://` (nicht von Apple dokumentiert). Android-Chrome lässt es nicht zu: `intent://` mit und ohne `package` bleibt im App-Fenster (`isNavigationToSelf` in Chromiums `ExternalNavigationHandler`), deshalb der Hinweis auf ⋮ → „In Chrome öffnen“. Nicht noch einmal mit `intent://` versuchen.
+- Zwei Manifeste (26.12.2026): `manifest.webmanifest` (`display: "browser"`, Standard und Android) und `app.webmanifest` (`standalone`, setzt `app.js` überall außer auf Android). Bei der App sind `scope` und `start_url` `/app.html` (Kopie von `index.html`, entsteht beim Bauen), damit die Einrichtungsseite außerhalb liegt.
+- Android nie wieder als App: Chrome lässt keine Seite aus dem App-Fenster in den echten Browser springen, `intent://` mit und ohne `package` bleibt drin (`isNavigationToSelf` in Chromiums `ExternalNavigationHandler`). Der Umweg über ⋮ → „In Chrome öffnen“ war Fabi zu unbequem. iPhone ab iOS 17 springt über `x-safari-https://` (nicht von Apple dokumentiert).
 - Die Zielseite nutzt Vuetify 2. Einheiten sind Auswahllisten (`waehleAusListe`), keine Textfelder; ohne „Portionen“ bleibt das Rezept unvollständig.
 - „Manuelles Kochen“ hat kein Anweisungsfeld: `mitAnweisung` rettet den Text in den Titel oder einen Schritt davor.
 - Connect (`mcconnect`): Schritte haben dort keinen Titel, Kneten heißt „Einfaches Kneten“ (45–120 s speicherbar), bei Hitze oder Linkslauf höchstens Stufe 3.

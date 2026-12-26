@@ -3,7 +3,7 @@
 ## [Unveröffentlicht]
 
 ### Geändert
-- Android-App: Der Hinweis „In Chrome öffnen“ steht jetzt ganz oben auf der Einrichtungsseite und beim Übertragen über den Knöpfen.
+- Android: Das CooKI-Symbol auf dem Startbildschirm öffnet jetzt direkt Chrome. So sind Lesezeichen und Monsieur Cuisine ohne Umweg erreichbar. Wer die App aus Version 1.11.0 hat, löscht sie und legt CooKI neu auf den Startbildschirm. iPhone und Computer behalten die App.
 
 ## [1.11.0] – 2026-12-26
 

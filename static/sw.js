@@ -3,7 +3,7 @@ const VERSION = "__VERSION__";
 const CACHE = `cooki-${VERSION}`;
 const DATEIEN = [
   "/", "/app.html", "/datenschutz.html", "/erweiterung.html",
-  ...["style.css", "app.js", "core.js", "erweiterung.js", "vendor/qrcode.mjs", "manifest.webmanifest",
+  ...["style.css", "app.js", "core.js", "erweiterung.js", "vendor/qrcode.mjs", "manifest.webmanifest", "app.webmanifest",
     "cooki-logo-512.jpg", "icon-192.png", "icon-512.png", "apple-touch-icon.png"].map((d) => `/static/${d}`),
 ];
 

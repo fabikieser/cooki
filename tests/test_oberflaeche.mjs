@@ -32,7 +32,9 @@ await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const ADRESSE = `http://127.0.0.1:${server.address().port}`;
 
 // Installierbar, aber die Einrichtung des Lesezeichens muss außerhalb der App liegen
-const manifest = JSON.parse(readFileSync(join(wurzel, "dist/static/manifest.webmanifest"), "utf8"));
+const liesManifest = (name) => JSON.parse(readFileSync(join(wurzel, "dist/static", name), "utf8"));
+assert.equal(liesManifest("manifest.webmanifest").display, "browser");
+const manifest = liesManifest("app.webmanifest");
 assert.equal(manifest.display, "standalone");
 assert.ok(manifest.start_url.startsWith(manifest.scope));
 assert.ok(!"/erweiterung.html".startsWith(manifest.scope));
@@ -340,8 +342,16 @@ try {
     const cdp = await c.newCDPSession(p);
     const { installabilityErrors } = await cdp.send("Page.getInstallabilityErrors");
     assert.deepEqual(installabilityErrors.filter((f) => f.errorId !== "in-incognito"), []);
+    assert.match((await cdp.send("Page.getAppManifest")).url, /app\.webmanifest$/);
     assert.ok(await p.isVisible("#als-app"));
     await c.close();
+    // Android: Das Symbol muss den echten Browser öffnen
+    const a = await browser.newContext({ userAgent: "Mozilla/5.0 (Linux; Android 16) Chrome/143.0 Mobile Safari/537.36" });
+    const ap = await a.newPage();
+    await ap.goto(ADRESSE);
+    await ap.waitForFunction(() => !document.getElementById("geraet-wahl").hidden);
+    assert.match((await (await a.newCDPSession(ap)).send("Page.getAppManifest")).url, /\/manifest\.webmanifest$/);
+    await a.close();
   }
   for (const [name, userAgent, ios] of [
     ["Android", "Mozilla/5.0 (Linux; Android 16) Chrome/143.0 Mobile Safari/537.36", false],
@@ -362,7 +372,7 @@ try {
     assert.ok(await p.isHidden("#als-app"), name);
     assert.equal(await p.isVisible("#app-hinweis"), name === "Android", name);
     if (name === "Android") await foto(p, "7-app", 390, "light");
-    for (const [link, ziel] of [["#mc-link", "https://www.monsieur-cuisine.com/de/create-recipe?devices=mc-smart"], ["#einrichten-link", `${ADRESSE}/erweiterung.html${name === "Android" ? "?app" : ""}`]]) {
+    for (const [link, ziel] of [["#mc-link", "https://www.monsieur-cuisine.com/de/create-recipe?devices=mc-smart"], ["#einrichten-link", `${ADRESSE}/erweiterung.html`]]) {
       if (name === "iPhone") {
         const anfrage = new Promise((r) => cdpNavigation(p, r));
         await p.click(link);
@@ -371,10 +381,6 @@ try {
         await c.route("https://www.monsieur-cuisine.com/**", (r) => r.fulfill({ contentType: "text/html", body: "ok" }));
         const [fenster] = await Promise.all([c.waitForEvent("page"), p.click(link)]);
         await fenster.waitForURL(ziel);
-        if (link === "#einrichten-link") {
-          assert.equal(await fenster.isVisible("#aus-app"), name === "Android", name);
-          if (name === "Android") await foto(fenster, "8-aus-app", 390, "light");
-        }
         await fenster.close();
       }
       assert.equal(p.url(), `${ADRESSE}/app.html`, name);
