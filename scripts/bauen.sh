@@ -12,6 +12,8 @@ cp -R static dist/static
 for datei in index.html datenschutz.html erweiterung.html sw.js; do
   mv "dist/static/$datei" "dist/$datei"
 done
+# Startseite der installierten App. Eigene Adresse, damit alle anderen Seiten im Browser aufgehen (Manifest: scope)
+cp dist/index.html dist/app.html
 sed "s|__VERSION__|$version|" static/sw.js > dist/sw.js
 find dist -name .DS_Store -delete
 

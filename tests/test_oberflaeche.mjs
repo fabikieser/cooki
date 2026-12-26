@@ -31,8 +31,11 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const ADRESSE = `http://127.0.0.1:${server.address().port}`;
 
-// Als installierte App ginge das Lesezeichen der Ausfüllhilfe nicht
-assert.equal(JSON.parse(readFileSync(join(wurzel, "dist/static/manifest.webmanifest"), "utf8")).display, "browser");
+// Installierbar, aber die Einrichtung des Lesezeichens muss außerhalb der App liegen
+const manifest = JSON.parse(readFileSync(join(wurzel, "dist/static/manifest.webmanifest"), "utf8"));
+assert.equal(manifest.display, "standalone");
+assert.ok(manifest.start_url.startsWith(manifest.scope));
+assert.ok(!"/erweiterung.html".startsWith(manifest.scope));
 
 const bilder = process.env.BILDER;
 if (bilder) mkdirSync(bilder, { recursive: true });
@@ -51,6 +54,13 @@ const browser = await chromium.launch();
   await page.evaluate((c) => { location.href = c; }, code);
   await page.waitForFunction(() => window.geladen && document.getElementById("da"));
   await page.close();
+}
+
+/** Meldet die Adresse, die die Seite als Nächstes ansteuert, auch bei Schemas, die Chromium nicht kennt. */
+async function cdpNavigation(page, fertig) {
+  const cdp = await page.context().newCDPSession(page);
+  cdp.once("Page.frameRequestedNavigation", (e) => fertig(e.url));
+  await cdp.send("Page.enable");
 }
 
 async function seite(breite, farbe, optionen = {}) {
@@ -321,6 +331,52 @@ try {
   assert.equal(anfrage.model, "claude-haiku-5-5");
   assert.equal(anfrage.max_tokens, 8192);
   assert.ok(!("temperature" in anfrage));
+
+  // Installierte App: Beide Links müssen in den Browser führen
+  {
+    const c = await browser.newContext();
+    const p = await c.newPage();
+    await p.goto(ADRESSE);
+    const cdp = await c.newCDPSession(p);
+    const { installabilityErrors } = await cdp.send("Page.getInstallabilityErrors");
+    assert.deepEqual(installabilityErrors.filter((f) => f.errorId !== "in-incognito"), []);
+    assert.ok(await p.isVisible("#als-app"));
+    await c.close();
+  }
+  for (const [name, userAgent, ios] of [
+    ["Android", "Mozilla/5.0 (Linux; Android 16) Chrome/143.0 Mobile Safari/537.36", false],
+    ["iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) Mobile/15E148", true],
+    ["altes iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 16_7 like Mac OS X) Mobile/15E148", true],
+  ]) {
+    const c = await browser.newContext({ userAgent, permissions: ["clipboard-read", "clipboard-write"], viewport: { width: 390, height: 740 } });
+    const p = await c.newPage();
+    await p.addInitScript((istIos) => {
+      if (istIos) Object.defineProperty(navigator, "standalone", { value: true });
+      const echt = window.matchMedia.bind(window);
+      window.matchMedia = (q) => (q === "(display-mode: standalone)" ? { matches: true } : echt(q));
+    }, ios);
+    await p.goto(`${ADRESSE}/app.html`);
+    await p.click('[data-geraet="mcsmart"]');
+    await p.click("#btn-beispiel");
+    await p.click("#btn-uebertragen");
+    assert.ok(await p.isHidden("#als-app"), name);
+    assert.equal(await p.isVisible("#app-hinweis"), name === "Android", name);
+    if (name === "Android") await foto(p, "7-app", 390, "light");
+    for (const [link, ziel] of [["#mc-link", "https://www.monsieur-cuisine.com/de/create-recipe?devices=mc-smart"], ["#einrichten-link", `${ADRESSE}/erweiterung.html`]]) {
+      if (name === "iPhone") {
+        const anfrage = new Promise((r) => cdpNavigation(p, r));
+        await p.click(link);
+        assert.equal(await anfrage, `x-safari-${ziel}`);
+      } else {
+        await c.route("https://www.monsieur-cuisine.com/**", (r) => r.fulfill({ contentType: "text/html", body: "ok" }));
+        const [fenster] = await Promise.all([c.waitForEvent("page"), p.click(link)]);
+        await fenster.waitForURL(ziel);
+        await fenster.close();
+      }
+      assert.equal(p.url(), `${ADRESSE}/app.html`, name);
+    }
+    await c.close();
+  }
 
   // Offline nach dem ersten Laden (Server aus, Netz aus)
   await page.evaluate(() => navigator.serviceWorker.ready);

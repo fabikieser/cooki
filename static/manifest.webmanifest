@@ -1,11 +1,11 @@
 {
   "id": "/",
-  "scope": "/",
-  "start_url": "/",
+  "scope": "/app.html",
+  "start_url": "/app.html",
   "lang": "de",
   "name": "CooKI – Rezepte mit KI",
   "short_name": "CooKI",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#0f1419",
   "theme_color": "#ff6b2c",
   "icons": [

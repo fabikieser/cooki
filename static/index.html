@@ -148,8 +148,9 @@
             <p><strong>Am Computer:</strong> mit der Chrome-Erweiterung.</p>
             <div class="zeile">
               <a id="mc-link" class="btn" href="https://www.monsieur-cuisine.com/de/create-recipe?devices=mc-smart" target="_blank" rel="noopener noreferrer">Monsieur Cuisine öffnen</a>
-              <a class="btn leise" href="/erweiterung.html">Einmal einrichten</a>
+              <a id="einrichten-link" class="btn leise" href="/erweiterung.html">Einmal einrichten</a>
             </div>
+            <p id="app-hinweis" hidden><strong>Du nutzt CooKI als App:</strong> Tippe nach dem Öffnen oben rechts auf ⋮ und dann auf „In Chrome öffnen“. Nur im Browser gibt es dein Lesezeichen.</p>
             <p class="klein">Lass das Rezept dort auf privat. Veröffentliche nur Rezepte, die wirklich von dir sind.</p>
           </div>
         </div>
@@ -209,6 +210,13 @@
       </form>
       <button type="button" id="btn-byok-los" class="btn haupt breit" hidden>Rezept direkt erstellen</button>
       <p id="byok-foto" class="klein" hidden>Mit einem Foto geht das nur über den KI-Chat (Schritt 2).</p>
+    </details>
+
+    <details class="karte" id="als-app">
+      <summary>CooKI als App installieren</summary>
+      <p><strong>Android (Chrome):</strong> Oben rechts auf ⋮ tippen, dann auf „Zum Startbildschirm hinzufügen“ und „Installieren“.</p>
+      <p><strong>iPhone / iPad (Safari):</strong> Auf „Teilen“ und dann „Zum Home-Bildschirm“ tippen, „Als Web-App öffnen“ anlassen.</p>
+      <p class="klein">Auf dem iPhone hat die App einen eigenen Speicher. Sichere vorher deine Rezepte unter „Meine Rezepte“ und lade die Sicherung danach in der App.</p>
     </details>
 
     <section class="karte" aria-labelledby="danke-titel">

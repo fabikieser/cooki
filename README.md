@@ -32,6 +32,7 @@ die mit dem Monsieur Cuisine, einer anderen Küchenmaschine oder einfach am Herd
 - **Mit deiner KI:** Du nutzt deinen eigenen Chat bei Gemini, ChatGPT oder Claude. Einen Schlüssel brauchst du nicht.
 - **Geprüft:** CooKI kontrolliert Temperaturen, Stufen und Zeiten, bevor du kochst.
 - **Kochmodus:** große Schrift, Timer je Schritt, der Bildschirm bleibt an.
+- **Als App:** lässt sich auf Android, iPhone und Computer installieren.
 - **Praktisch:** auf andere Portionen umrechnen, per Link oder QR-Code teilen, als Datei sichern, drucken, offline öffnen.
 - **Ohne Abtippen:** füllt auf monsieur-cuisine.com das Formular „Rezept erstellen“ für dich aus.
 
