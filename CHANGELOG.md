@@ -2,6 +2,8 @@
 
 ## [Unveröffentlicht]
 
+## [1.11.1] – 2026-12-26
+
 ### Geändert
 - Android: Das CooKI-Symbol auf dem Startbildschirm öffnet jetzt direkt Chrome. So sind Lesezeichen und Monsieur Cuisine ohne Umweg erreichbar. Wer die App aus Version 1.11.0 hat, löscht sie und legt CooKI neu auf den Startbildschirm. iPhone und Computer behalten die App.
 
